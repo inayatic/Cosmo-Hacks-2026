@@ -1,32 +1,42 @@
-# Квест по городу
+# Almaty: Steps Through History
 
-Игра-квест для школьников, студентов и жителей города. Тема хакатона: Tech for Student & Community Life.
+A 3D walking adventure for students and anyone curious about their city. Hackathon theme: Tech for Student & Community Life.
 
-## Проблема
+## The problem
 
-Молодёжь плохо знает историю своего города и района. Обычные экскурсии и учебники скучные, а прогулки по городу редко чему-то учат.
+Young people often know little about the history of their own city. Textbooks feel dry, and a walk through town rarely teaches anything.
 
-## Решение
+## The solution
 
-Веб-игра, где загадка ведёт к историческому месту. Чтобы открыть следующую точку, на месте нужно ответить на вопрос о нём (ответ можно найти на табличке или на самом объекте). За верные ответы даются очки, а после каждого ответа игрок узнаёт интересный факт.
+A browser 3D game set in a simplified Almaty. You walk between real landmarks and meet figures from Kazakhstan's history. Each one tells the story of their place and gives you a task. Complete it, and they tell you where to go next.
 
-- **Готовый маршрут по Алматы:** Жибек Жолы, Вознесенский собор, Монумент Независимости, Кок-Тобе, Медеу.
-- **Редактор маршрутов:** учитель, вожатый или любой житель за несколько минут создаёт квест по своей школе или району.
-- **Обмен маршрутом через код:** создатель копирует код квеста и отправляет его, например, в чат класса, а игроки вставляют этот код у себя.
-- **GPS по желанию:** если браузер разрешает геолокацию, игра показывает расстояние до точки.
+| Place | Character | Task |
+|---|---|---|
+| Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find three lost pages of his writing |
+| Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions |
+| Republic Square, Independence Monument | Abylai Khan | Collect the pieces of the Golden Man |
+| Kok-Tobe hill | Shokan Valikhanov | Bring back his map and compass |
+| Medeu ice rink | Aruzhan, a skater (fictional) | The finale |
 
-## Как запустить
+## How to run
 
-Это один файл `index.html` без сервера и без установки. Откройте его в браузере или выложите на любой статический хостинг, например GitHub Pages.
+Open `index.html` in a browser. No install and no server are needed, and it works offline: Three.js is bundled as `three.min.js`.
 
-## Как сделать свой квест
+## Controls
 
-1. Нажмите «Редактор маршрутов».
-2. Заполните точки: загадка, вопрос, три варианта ответа (отметьте правильный), подсказка и факт. Координаты указывать необязательно.
-3. Нажмите «Сохранить и играть».
-4. Чтобы поделиться маршрутом, нажмите «Скопировать код квеста» и отправьте код друзьям.
+- WASD or arrow keys: walk, Shift: run
+- Drag the mouse: turn the camera
+- E: talk, Space or Enter: continue a dialogue, 1–3: answer a quiz question
+- The golden arrow and light beam point to your next goal
 
-## Ограничения
+Progress is saved in the browser automatically.
 
-- Прогресс и маршруты хранятся только в браузере на устройстве игрока.
-- Факты в маршруте по Алматы стоит сверить перед показом.
+## Editing the story
+
+All characters, dialogue, tasks and item positions are in the `NPC` and `STAGES` lists at the top of `game.js`.
+
+## Notes
+
+- The city layout is simplified and not to scale.
+- Dialogue is written for this game, based on historical facts; please double-check facts before presenting.
+- Built with [Three.js](https://threejs.org) r128 (MIT licence).
