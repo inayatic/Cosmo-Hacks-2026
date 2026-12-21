@@ -21,12 +21,17 @@ const STAGES = [
           "You are standing on Zhibek Zholy, which means 'Silk Road'. Locals call this walking street the Almaty Arbat.",
           "Alas, the wind has carried away three pages of my writing. Will you find them and bring them back?"],
    task: {label: "Find Abai's lost pages", items: [['page', 'arbat', 70, 10, 'a page'], ['page', 'arbat', -60, 40, 'a page'], ['page', 'arbat', 20, -80, 'a page']]},
-   game: {type: 'aitys',
+   game: [{type: 'aitys',
           intro: ["You found my pages! But listen... the cold wind is back. Oblivion has sent the Shadow Akyn to challenge me.",
                   "An aitys is a contest of poets. Two akyns answer each other in verse, and the crowd chooses the winner.",
                   "My voice is weak today. Answer him for me, with rhyme and with wisdom!"],
           win: ["The crowd is with you! The Shadow Akyn melts into the mist."],
           lose: ["The crowd is not convinced yet. Take a breath and try again!"]},
+         {type: 'duel', foe: 'ink',
+          intro: ["Careful! He has left his Ink Shadow behind, a beast made of forgotten words.",
+                  "Words are my weapon, but take this sabre of light. Press Space to strike, and keep moving!"],
+          win: ["The Ink Shadow is gone. Even a poet must sometimes stand and fight."],
+          lose: ["The ink swallowed you for a moment. Stand up and try again!"]}],
    done: ["Words are stronger than forgetting, my friend. Learning is a road that never ends.",
           "Now go east to the green park with the colourful wooden cathedral. A brave commander, Bauyrzhan Momyshuly, is waiting for you there."]},
   {npc: 'momysh', title: 'Chapter II · The Soldier\'s Oath',
@@ -37,12 +42,17 @@ const STAGES = [
    quiz: [["Where was the Panfilov Division formed in 1941?", ['Alma-Ata', 'Tashkent', 'Omsk'], 0],
           ["Which city did the division defend in the autumn of 1941?", ['Leningrad', 'Moscow', 'Kyiv'], 1],
           ["What is the Ascension Cathedral built from?", ['Stone', 'Brick', 'Wood'], 2]],
-   game: {type: 'courier', afterQuiz: true,
+   game: [{type: 'courier', afterQuiz: true,
           intro: ["Good! Now a real task. In battle, a commander's orders must reach every post in time.",
                   "Three of my soldiers are waiting at their posts around the park. Run my orders to each of them before time runs out!"],
           win: ["Orders delivered in time! Well done, soldier.",
                 "In 1941 I commanded a battalion near Moscow. The writer Alexander Bek later told our story in the novel 'Volokolamsk Highway'."],
           lose: ["Too late, soldier! Catch your breath and run again."]},
+         {type: 'duel', foe: 'fear',
+          intro: ["Wait! Something is coming out of the trees. It is the Shadow of Fear.",
+                  "Every soldier meets it before a battle. I always said: courage is not having no fear, it is stepping forward anyway. Fight it!"],
+          win: ["You stepped forward, and fear stepped back. That is a real soldier!"],
+          lose: ["Fear won this time. Breathe, stand up, and face it again!"]}],
    done: ["Excellent! You remember well.",
           "Now head south-west to Republic Square, where the tall Independence Monument stands. Abylai Khan has a task for you."]},
   {npc: 'abylai', title: 'Chapter III · The Khan\'s Sabre',
@@ -55,7 +65,7 @@ const STAGES = [
           intro: ["The golden treasure is complete! But look: shadows on the horizon!",
                   "In my youth, Dzungar armies raided the Kazakh lands. The legends say I defeated their champion Sharysh in single combat, and the people followed me.",
                   "Now Oblivion has raised shadow riders from those old wars. Take my horse and my sabre, and drive them away!"],
-          win: ["The shadows are gone! You ride like a true batyr."],
+          win: ["The shadows are gone, and their champion too! You ride like a true batyr."],
           lose: ["The shadows pushed you back. Catch your breath, batyr, and ride again!"]},
    done: ["Your next stop is Kok-Tobe, the hill with the TV tower to the south-east.",
           "Take the cable car from the city up to the top. Shokan Valikhanov is waiting for you there."]},
@@ -64,28 +74,52 @@ const STAGES = [
           "The city below was founded in 1854 as the fort of Verny. In 1858 I set off from here on a secret journey to Kashgar, dressed as a merchant.",
           "But I have lost my map and my compass! One is somewhere on the western avenue, the other on the eastern one. Please bring them back."],
    task: {label: 'Find the map and the compass', items: [['map', 'monument', -260, 0, 'the map'], ['compass', 'monument', 300, -40, 'the compass']]},
-   game: {type: 'stealth',
+   game: [{type: 'stealth',
           intro: ["My map and my compass! Thank you. Now let me tell you how I really reached Kashgar.",
                   "I travelled with a trade caravan, disguised as a merchant named Alimbai. There were guards everywhere, and one mistake could cost my life.",
                   "Now Oblivion's sentries are guarding my travel diary over there. Sneak past them, and stay out of their red sight!"],
           win: ["You move like a true explorer! My diary is safe."],
           lose: ["They saw you! Wait for the right moment and try again."]},
+         {type: 'duel', foe: 'captain',
+          intro: ["Oh no, the Sentry Captain has found us! He will not let my diary go so easily.",
+                  "I am a scholar, not a soldier. Please, deal with him!"],
+          win: ["He is gone! You are a brave travelling companion."],
+          lose: ["He was too strong this time. Try again, my friend!"]}],
    done: ["Wonderful! Now I can travel again.",
           "Your last stop is high in the mountains: the Medeu ice rink. Bus number 12 goes there from the stop south of Republic Square."]},
   {npc: 'aruzhan', title: 'Chapter V · The Ice of Medeu',
    talk: ["Welcome to Medeu! I'm Aruzhan, and I skate here every day.",
           "This rink lies about 1,700 metres above sea level, in the mountains above Almaty.",
           "But Oblivion is here too. It has frozen the gates of memory on the ice. Skate through all of them before time runs out!"],
-   game: {type: 'race',
+   game: [{type: 'race',
           intro: ["Follow the golden gate, one after another. Ready? Go!"],
-          win: ["Amazing skating! The ice is shining again.", "Now the last test. Oblivion will ask you what you remember. Show it!"],
+          win: ["Amazing skating! The ice is shining again."],
           lose: ["Too slow! The gates froze again. Let's try once more!"]},
-   quiz: [["What did Abai write, full of reflections on knowledge and honesty?", ["The 'Book of Words'", 'A war diary', 'A city map'], 0],
-          ["In which year did Kazakhstan become independent?", ['1971', '1991', '2001'], 1],
-          ["Where did Shokan Valikhanov travel in secret, dressed as a merchant?", ['Moscow', 'Istanbul', 'Kashgar'], 2]],
-   done: ["The mist is lifting! You met Abai, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov, and now the whole city remembers.",
-          "Memory lives as long as someone tells the stories. Well done, explorer!"]}
+         {type: 'mudflow',
+          intro: ["Wait... do you hear that rumble? Oblivion has woken a mudflow in the gorge!",
+                  "Run down the valley through the golden gates and don't let the mud catch you! Hold Shift to run, and dodge the boulders!"],
+          win: ["We made it! You know, this really happened. In 1973 a huge mudflow came down from the glaciers above.",
+                "The Medeu dam stopped it and saved Almaty. Engineers had built the dam with giant controlled explosions a few years before."],
+          lose: ["The mud caught us! Back to the rink, and run faster this time!"]}],
+   done: ["Oblivion is angry now. It is gathering all its shadows on Republic Square.",
+          "Abylai Khan is calling every batyr for the last battle. Take bus 12 back to the city and go to the Independence Monument!"]},
+  {npc: 'abylai', title: 'Chapter VI · The Last Aitys',
+   talk: ["You came back, batyr! Look up at the sky. Oblivion itself has come to my square.",
+          "The Shadow Akyn has grown into a giant. A shield of forgetting protects him, and only true memory can break it.",
+          "Answer his questions, then ride against his army, and finish him with the sabre. The whole city is watching!"],
+   game: {type: 'finale',
+          intro: ["Here he comes. Be brave!"],
+          win: ["Oblivion is broken! Look, the colours are coming back to the city."],
+          lose: ["He pushed you back, but the battle is not over. Again, batyr!"]},
+   done: ["The mist is lifting! You met Abai, Bauyrzhan Momyshuly, Abylai Khan, Shokan Valikhanov and Aruzhan, and now the whole city remembers.",
+          "Memory lives as long as someone tells the stories. Well done, batyr!"]}
 ];
+// The final boss asks these; every right answer cracks his shield
+const FINAL_QUIZ = [["What did Abai write, full of reflections on knowledge and honesty?", ["The 'Book of Words'", 'A war diary', 'A city map'], 0],
+  ["In which year did Kazakhstan become independent?", ['1971', '1991', '2001'], 1],
+  ["Where did Shokan Valikhanov travel in secret, dressed as a merchant?", ['Moscow', 'Istanbul', 'Kashgar'], 2]];
+// Boss taunts and side events, shown as captions
+const TAUNT = {ink: 'The Ink Shadow', fear: 'The Shadow of Fear', captain: 'The Sentry Captain', akyn: 'The Shadow Akyn, grown huge', champion: 'Sharysh, the shadow champion'};
 // The aitys: [the Shadow Akyn's verse, the winning answer, two weaker answers]
 const AITYS = [
   ["Your city sleeps, its heroes turned to dust.\nForget their names, as all the young ones must!",
@@ -708,14 +742,15 @@ function card(title) { const c = $('card'); c.textContent = title; c.classList.r
 function nextStage() { S.stage++; S.phase = 'meet'; S.got = []; objective(); save(); card(STAGES[S.stage].title); }
 // after the task: the mini-game, then the quiz, then the hero's farewell
 function rest(st) {
-  const n = NPC[st.npc], g = st.game;
+  const n = NPC[st.npc], games = [].concat(st.game || []);
   const end = () => { speaker = st.npc; say(n.name, st.done, S.stage === STAGES.length - 1 ? finish : nextStage); };
   const test = then => st.quiz ? quiz(n.name, st.quiz, 0, then) : then();
-  const game = then => {
-    const run = () => GAMES[g.type](ok => { mg = null; speaker = st.npc; say(n.name, ok ? g.win : g.lose, ok ? then : run); });
+  const game = (i, then) => { // the chapter's games, one after another
+    const g = games[i]; if (!g) return then();
+    const run = () => GAMES[g.type](ok => { mg = null; speaker = st.npc; say(n.name, ok ? g.win : g.lose, ok ? () => game(i + 1, then) : run); }, g);
     speaker = st.npc; say(n.name, g.intro, run);
   };
-  if (!g) test(end); else if (g.afterQuiz) test(() => game(end)); else game(() => test(end));
+  if (games[0] && games[0].afterQuiz) test(() => game(0, end)); else game(0, () => test(end));
 }
 function talk(id) {
   const st = STAGES[S.stage], n = NPC[id];
@@ -734,7 +769,7 @@ function talk(id) {
 }
 function finish() {
   const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
-  $('endT').textContent = `In ${min} min you crossed Almaty, from the Arbat to Medeu. You met Abai Kunanbaiuly, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov, won an aitys, rode with the khan and beat Oblivion. The city remembers, thanks to you!`;
+  $('endT').textContent = `In ${min} min you crossed Almaty, from the Arbat to Medeu. You met Abai Kunanbaiuly, Bauyrzhan Momyshuly, Abylai Khan, Shokan Valikhanov and Aruzhan, won an aitys, rode with the khan, outran a mudflow${S.mem ? `, caught ${S.mem} memory thie${S.mem > 1 ? 'ves' : 'f'}` : ''} and defeated the Shadow Akyn. The city remembers, thanks to you!`;
   $('end').hidden = false; playing = false; mist(true); sfx('cheer');
   try { localStorage.removeItem(KEY); } catch (e) {}
 }
@@ -768,50 +803,60 @@ const GAMES = {
     round();
   },
   battle(done) {
-    const total = 8, foes = [];
-    for (let i = 0; i < total; i++) {
-      const a = i / total * 6.283, r = 45 + Math.random() * 20;
-      foes.push({x: S.x + Math.cos(a) * r, z: S.z + Math.sin(a) * r, hp: 2, wait: i < 4 ? 0 : 5 + (i - 4) * 2.5, kb: 0, dead: 0, g: rider()});
-    }
-    let hp = 5, cd = 0, down = 0, over = false;
-    const hud = () => $('objT').textContent = `Drive away the shadow riders (${down}/${total}) ${'❤'.repeat(hp)}${'♡'.repeat(5 - hp)}`;
-    const end = ok => { over = true; foes.forEach(f => scene.remove(f.g)); mount(false); objective(); done(ok); };
-    mount(true); hud(); toast('Press Space to swing the sabre!');
-    mg = {type: 'battle', swing: 0, win: () => end(true),
-      attack() {
-        if (this.swing > 0) return;
-        this.swing = 0.45; sfx('swing');
-        // turn to the nearest rider in reach, so the swing lands where the player means it
-        let best = null, bd = 6;
-        for (const f of foes) { const d = Math.hypot(f.x - S.x, f.z - S.z); if (!f.dead && f.wait <= 0 && d < bd) { best = f; bd = d; } }
-        if (best) player.rotation.y = Math.atan2(best.x - S.x, best.z - S.z);
-        const fx = Math.sin(player.rotation.y), fz = Math.cos(player.rotation.y);
-        for (const f of foes) {
-          const dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz);
-          if (f.dead || f.wait > 0 || d > 6 || (dx * fx + dz * fz) / d < 0.2) continue;
-          f.hp--; f.kb = 0.35; sfx('hit');
-          if (f.hp <= 0) { f.dead = 0.01; down++; hud(); if (down === total) setTimeout(() => !over && end(true), 900); }
-        }
+    const foes = riders(8);
+    const champ = riders(1)[0]; champ.g.scale.setScalar(1.35); Object.assign(champ, {hp: 5, size: 0.8, wait: 16, name: TAUNT.champion});
+    fight(done, {mounted: true, label: 'Drive away the shadow riders', foes: [...foes, champ]});
+  },
+  duel(done, g) { // a chapter guardian: one big shadow on foot, on open ground; the camera turns to face it
+    const a = [Math.PI, Math.PI / 2, -Math.PI / 2, 0].map(d => S.yaw + d).find(a => !blocked(S.x + Math.sin(a) * 16, S.z + Math.cos(a) * 16)) ?? S.yaw;
+    S.yaw = a; fight(done, {label: TAUNT[g.foe], foes: [giant(g.foe, S.x + Math.sin(a) * 16, S.z + Math.cos(a) * 16)]});
+  },
+  mudflow(done) {
+    const x0 = MED.x - 8, pts = [60, 110, 160, 205].map(d => [x0, MED.z - d]), rocks = [];
+    S.yaw = Math.PI; // face down the valley, away from the mud
+    let wz = MED.z + 28, rt = 1;
+    const wave = mesh(new T.BoxGeometry(110, 8, 14), 0x5b4632, MED.x, 4, wz, scene, false);
+    course(ok => { scene.remove(wave); rocks.forEach(r => scene.remove(r.m)); done(ok); }, 'mudflow', 'Run from the mudflow', 45, pts, ([x, z]) => {
+      const mat = new T.MeshBasicMaterial({color: 0xffffff}); return {o: mesh(new T.TorusGeometry(2.6, 0.25, 8, 24), mat, x, 2.6, z, scene, false), mat};
+    });
+    const base = mg.update;
+    mg.update = function (dt, t) {
+      wz -= dt * 15; wave.position.set(MED.x, 4 + Math.sin(t * 5) * 0.4, wz); // a little slower than running, faster than walking
+      if ((rt -= dt) <= 0) { // boulders roll down the slopes across the path ahead
+        rt = 0.9; const s = Math.random() < 0.5 ? -1 : 1;
+        rocks.push({m: mesh(G('rock', () => new T.DodecahedronGeometry(1.4)), 0x6b5a48, S.x + s * 26, 1.4, S.z - 22 - Math.random() * 18), v: -s * 16});
+      }
+      for (const r of rocks) {
+        r.m.position.x += r.v * dt; r.m.rotation.z -= r.v * dt * 0.7;
+        if (!r.hit && Math.hypot(r.m.position.x - S.x, r.m.position.z - S.z) < 2.4) { r.hit = 1; ouch(); S.z += 5; toast('Ouch! A boulder!'); }
+      }
+      if (S.z > wz - 7) { toast('The mud caught you!'); return this.lose(); }
+      base.call(this, dt, t);
+      if (mg === this) $('objT').textContent += ` · mud ${Math.round((wz - 7 - S.z) * 2)} m behind!`;
+    };
+  },
+  finale(done) { // the last battle: break the shield with memory, beat the shadow army, then the giant himself
+    const phases = [
+      next => {
+        SH.x = S.x + Math.sin(S.yaw) * 13; SH.z = S.z + Math.cos(S.yaw) * 13;
+        SH.g.position.set(SH.x, height(SH.x, SH.z), SH.z); SH.g.rotation.y = Math.atan2(S.x - SH.x, S.z - SH.z); SH.g.scale.setScalar(1.4); SH.g.visible = true;
+        const shield = mesh(new T.SphereGeometry(4.5, 24, 16), new T.MeshBasicMaterial({color: 0x9b6bff, transparent: true, opacity: 0.45, depthWrite: false}), 0, 1.85, 0, SH.g, false);
+        shield.scale.setScalar(1 / 1.4);
+        const q = i => {
+          if (i === FINAL_QUIZ.length) { SH.g.remove(shield); sfx('cheer'); toast('The shield of forgetting is broken!'); return next(); }
+          const [qq, o, a] = FINAL_QUIZ[i]; speaker = 'shadow';
+          ask(SHADOW_NAME, quizLine(i, FINAL_QUIZ.length, qq), o, a, () => { shield.material.opacity -= 0.13; sfx('hit'); q(i + 1); });
+        };
+        q(0);
       },
-      update(dt, t) {
-        cd -= dt; this.swing -= dt;
-        player.userData.arms[1].rotation.x = this.swing > 0 ? -2.6 + (0.45 - this.swing) * 6 : -0.6;
-        for (const f of foes) {
-          if (over) return;
-          if (f.dead) { f.dead += dt; f.g.position.y -= dt * 3; f.g.scale.setScalar(Math.max(0, 1 - f.dead)); continue; }
-          if (f.wait > 0) { f.wait -= dt; f.g.visible = false; continue; }
-          f.g.visible = true;
-          const dx = S.x - f.x, dz = S.z - f.z, d = Math.hypot(dx, dz) || 1;
-          if (f.kb > 0) { f.kb -= dt; f.x -= dx / d * dt * 30; f.z -= dz / d * dt * 30; }
-          else if (d > 2) { f.x += dx / d * dt * 11; f.z += dz / d * dt * 11; }
-          f.g.position.set(f.x, height(f.x, f.z), f.z); f.g.rotation.y = Math.atan2(dx, dz); gallop(f.g.userData.h, 1, t);
-          if (d < 2.6 && cd <= 0 && f.kb <= 0) {
-            cd = 1.2; hp--; hud(); sfx('hurt'); $('hurt').classList.remove('show'); void $('hurt').offsetWidth; $('hurt').classList.add('show');
-            const x = S.x + dx / d * 4, z = S.z + dz / d * 4; if (!blocked(x, z)) { S.x = x; S.z = z; }
-            if (hp <= 0) return end(false);
-          }
-        }
-      }};
+      next => { toast('He calls his shadow army!'); fight(ok => ok ? next() : done(false), {mounted: true, label: 'Defeat the shadow army', foes: riders(6)}); },
+      next => {
+        SH.g.visible = false; dusk(true); toast('Oblivion darkens the sky. Finish him!');
+        fight(ok => { dusk(false); ok ? next() : done(false); }, {label: TAUNT.akyn, foes: [giant('akyn', SH.x, SH.z)]});
+      }
+    ];
+    const go = () => { if (finaleAt === phases.length) { finaleAt = 0; SH.g.scale.setScalar(0.6); return done(true); } phases[finaleAt](() => { finaleAt++; go(); }); };
+    go();
   },
   race(done) {
     const pts = Array.from({length: 10}, (_, i) => { const a = (i + 1) / 10 * 6.283; return [MED.x + Math.sin(a) * 16, MED.z - Math.cos(a) * 9, Math.atan2(Math.cos(a) * 16, Math.sin(a) * 9)]; });
@@ -858,6 +903,132 @@ const GAMES = {
       }};
   }
 };
+// sabre fights: foes chase the player, Space swings at the nearest one in reach (the bigger the foe, the longer the reach)
+const ouch = () => { sfx('hurt'); $('hurt').classList.remove('show'); void $('hurt').offsetWidth; $('hurt').classList.add('show'); };
+const riders = n => Array.from({length: n}, (_, i) => {
+  const a = i / n * 6.283, r = 45 + Math.random() * 20;
+  return {x: S.x + Math.cos(a) * r, z: S.z + Math.sin(a) * r, hp: 2, speed: 11, wait: i < 4 ? 0 : 5 + (i - 4) * 2.5, g: rider()};
+});
+const AKYN = {coat: 0, robe: 1, trim: 0, pants: 0, boots: 0, hair: 0, beard: 0, hat: 'skullcap', extra: 'book'};
+const FOES = {ink: {look: AKYN, scale: 1.5, hp: 5, speed: 7}, fear: {look: {coat: 0, pants: 0, boots: 0, hair: 0, hat: 'khan'}, scale: 1.8, hp: 6, speed: 8},
+  captain: {look: {coat: 0, pants: 0, boots: 0, hair: 0, hat: 'officer', extra: 'officer', belt: 0}, scale: 1.7, hp: 7, speed: 8.5}, akyn: {look: AKYN, scale: 2.6, hp: 12, speed: 8, rage: 1}};
+function giant(kind, x, z) {
+  const o = FOES[kind], g = shade(person(o.look)); g.scale.setScalar(0.6 * o.scale);
+  return {g, x, z, hp: o.hp, speed: o.speed, rage: o.rage, size: (o.scale - 1) * 1.3, wait: 0};
+}
+let finaleAt = 0; // the finale's phase, kept when the player retries
+function dusk(on) { canvas.style.filter = on ? 'brightness(0.5) saturate(0.55) contrast(1.15)' : ''; scene.fog.color.set(on ? 0x3a2458 : HORIZON.getHex()); if (!on) mist(); }
+function fight(done, {mounted = false, label, foes}) {
+  const total = foes.length; let hp = 5, cd = 0, down = 0, over = false;
+  foes.forEach(f => { f.hp0 = f.hp; f.kb = 0; f.dead = 0; f.s = f.g.scale.x; f.size = f.size || 0; f.g.visible = false; });
+  const hud = () => $('objT').textContent = (total === 1 ? `${label} ${'█'.repeat(Math.max(0, foes[0].hp))}${'░'.repeat(foes[0].hp0 - Math.max(0, foes[0].hp))}` : `${label} (${down}/${total})`) + ` ${'❤'.repeat(hp)}${'♡'.repeat(5 - hp)}`;
+  const end = ok => { over = true; foes.forEach(f => scene.remove(f.g)); mount(false); sabre.visible = false; objective(); done(ok); };
+  mount(mounted); sabre.visible = true; hud(); toast(total === 1 ? label + ' attacks! Space to strike' : 'Press Space to swing the sabre!');
+  const reach = f => (mounted ? 6 : 3.6) + f.size;
+  mg = {type: 'battle', swing: 0, win: () => end(true),
+    attack() {
+      if (this.swing > 0) return;
+      this.swing = 0.45; sfx('swing');
+      // turn to the nearest foe in reach, so the swing lands where the player means it
+      let best = null, bd = 0;
+      for (const f of foes) { const d = Math.hypot(f.x - S.x, f.z - S.z) - reach(f); if (!f.dead && f.wait <= 0 && d < bd) { best = f; bd = d; } }
+      if (best) player.rotation.y = Math.atan2(best.x - S.x, best.z - S.z);
+      const fx = Math.sin(player.rotation.y), fz = Math.cos(player.rotation.y);
+      for (const f of foes) {
+        const dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz) || 1;
+        if (f.dead || f.wait > 0 || d > reach(f) || (dx * fx + dz * fz) / d < 0.2) continue;
+        f.hp--; f.kb = 0.35; sfx('hit');
+        if (f.hp <= 0) { f.dead = 0.01; down++; if (down === total) setTimeout(() => !over && end(true), 900); }
+        hud();
+      }
+    },
+    update(dt, t) {
+      cd -= dt; this.swing -= dt;
+      player.userData.arms[1].rotation.x = this.swing > 0 ? -2.6 + (0.45 - this.swing) * 6 : -0.6;
+      for (const f of foes) {
+        if (over) return;
+        if (f.dead) { f.dead += dt; f.g.position.y -= dt * 3; f.g.scale.setScalar(f.s * Math.max(0, 1 - f.dead)); continue; }
+        if (f.wait > 0) { f.wait -= dt; if (f.wait <= 0 && f.name) toast(f.name + ' rides out!'); continue; }
+        f.g.visible = true;
+        const dx = S.x - f.x, dz = S.z - f.z, d = Math.hypot(dx, dz) || 1, sp = f.speed * (f.rage && f.hp * 2 < f.hp0 ? 1.6 : 1);
+        if (f.kb > 0) { f.kb -= dt; f.x -= dx / d * dt * 30 / (1 + f.size); f.z -= dz / d * dt * 30 / (1 + f.size); }
+        else if (d > 2 + f.size) { f.x += dx / d * dt * sp; f.z += dz / d * dt * sp; }
+        f.g.position.set(f.x, height(f.x, f.z), f.z); f.g.rotation.y = Math.atan2(dx, dz);
+        if (f.g.userData.h) gallop(f.g.userData.h, 1, t); else animate(f.g, 0.7, t);
+        if (d < 2.6 + f.size && cd <= 0 && f.kb <= 0) {
+          cd = 1.2; hp--; hud(); ouch();
+          const x = S.x + dx / d * 4, z = S.z + dz / d * 4; if (!blocked(x, z)) { S.x = x; S.z = z; }
+          if (hp <= 0) return end(false);
+        }
+      }
+    }};
+}
+// Chapter IV: shadows climb onto the cable car on the way up; A / D (or the arrows) strike left and right
+const cableDue = tp => tp.cable && tp.to === 'koktobe' && S.stage === 3 && !S.cableWon;
+function cableFight() {
+  const dir = new T.Vector3(TOP[0] - LX, 0, TOP[1] - LZ).normalize(), rx = -dir.z, rz = dir.x, sh = [];
+  let hp = 3, left = 10, next = 0.5;
+  const hud = () => $('objT').textContent = `Defend the cable car: ${left} shadows left ${'❤'.repeat(hp)}${'♡'.repeat(3 - hp)}`;
+  const clear = () => sh.splice(0).forEach(o => scene.remove(o.g));
+  toast('Shadows on the cable! A / D to strike left and right'); hud();
+  const F = {dir,
+    end(ok) { clear(); riding.fight = null; S.cableWon = ok; save(); objective(); toast('The shadows fell off the cable!'); sfx('cheer'); },
+    key(code) {
+      const s = ['KeyA', 'ArrowLeft'].includes(code) ? -1 : ['KeyD', 'ArrowRight'].includes(code) ? 1 : 0;
+      if (!s) return;
+      sfx('swing'); const o = sh.find(o => o.s === s && !o.dead && o.d < 5.5);
+      if (o) { o.dead = 0.01; sfx('hit'); if (!--left) setTimeout(() => riding && riding.fight === F && F.end(true), 700); hud(); }
+    },
+    update(dt, t, p) {
+      if ((next -= dt) <= 0 && sh.filter(o => !o.dead).length < left) {
+        next = 1 + Math.random() * 0.8;
+        sh.push({s: Math.random() < 0.5 ? -1 : 1, d: 12, g: shade(person({coat: 0, pants: 0, boots: 0, hair: 0}, true))});
+      }
+      for (const o of sh) {
+        if (o.dead) { o.dead += dt; o.d += dt * 25; o.g.position.y -= dt * 20; if (o.dead > 1) o.g.visible = false; }
+        else o.d -= dt * 3.2;
+        if (!o.dead) o.g.position.set(p.x + rx * o.s * o.d, p.y - 1.2, p.z + rz * o.s * o.d);
+        else o.g.position.set(p.x + rx * o.s * o.d, o.g.position.y, p.z + rz * o.s * o.d);
+        o.g.rotation.y = Math.atan2(-rx * o.s, -rz * o.s); animate(o.g, 1, t);
+        if (!o.dead && o.d < 1.6) {
+          o.dead = 2; o.g.visible = false; ouch(); hp--; hud();
+          if (!hp) { clear(); hp = 3; left = 10; hud(); toast('The shadows shook the cabin! Try again.'); }
+        }
+      }
+    }};
+  return F;
+}
+// Between chapters Oblivion sends memory thieves: passers-by turn grey until you catch the thief
+const greyMat = std({color: 0x8d8d92});
+let thiefT = 40, calm = false;
+function thief(dt) {
+  if (calm || mg || dlg || riding || !playing || S.stage < 1 || zoneOf(S.x, S.z) !== 'city' || (thiefT -= dt) > 0) return;
+  thiefT = 75;
+  const a = Math.random() * 6.283; let x = S.x + Math.cos(a) * 22, z = S.z + Math.sin(a) * 22;
+  if (blocked(x, z)) { thiefT = 3; return; }
+  const g = shade(person({coat: 0, pants: 0, boots: 0, hair: 0, hat: 'ponytail'}, true)), mats = [];
+  walkers.filter(w => w.on).sort((p, q) => Math.hypot(p.x - S.x, p.z - S.z) - Math.hypot(q.x - S.x, q.z - S.z)).slice(0, 6)
+    .forEach(w => w.g.traverse(m => { if (m.isMesh) { mats.push([m, m.material]); m.material = greyMat; } }));
+  let left = 25;
+  const end = ok => {
+    scene.remove(g); mats.forEach(([m, mt]) => m.material = mt); mg = null; objective();
+    if (ok) { S.mem = (S.mem || 0) + 1; save(); sfx('cheer'); toast('Caught! The people remember again.'); } else toast('The thief got away… The people shake off the greyness slowly.');
+  };
+  toast('A memory thief! People are turning grey. Catch it!'); sfx('boo');
+  mg = {type: 'thief', win: () => end(true), gate: () => ({x, z}),
+    update(dt, t) {
+      left -= dt; $('objT').textContent = `Catch the memory thief! (Shift to run) · ${Math.ceil(left)} s`;
+      const dx = x - S.x, dz = z - S.z, d = Math.hypot(dx, dz) || 1;
+      if (d < 2.5) return end(true);
+      if (left <= 0) return end(false);
+      const sp = (d < 30 ? 16 : 6) * dt; // flees faster than you walk, slower than you run
+      let nx = x + dx / d * sp, nz = z + dz / d * sp;
+      if (blocked(nx, nz)) { nx = x - dz / d * sp; nz = z + dx / d * sp; } // slide sideways along walls
+      if (blocked(nx, nz)) { nx = x + dz / d * sp; nz = z - dx / d * sp; }
+      if (!blocked(nx, nz)) { x = nx; z = nz; }
+      g.position.set(x, height(x, z) + 0.4 + Math.sin(t * 6) * 0.2, z); g.rotation.y = Math.atan2(dx, dz); animate(g, 1.2, t);
+    }};
+}
 // checkpoints to reach in order before time runs out (the rink race, the courier run)
 function course(done, type, label, time, pts, make) {
   const cps = pts.map(p => ({x: p[0], z: p[1], ...make(p)}));
@@ -865,7 +1036,7 @@ function course(done, type, label, time, pts, make) {
   const end = ok => { cps.forEach(c => scene.remove(c.o)); objective(); done(ok); };
   const lit = () => cps[i].mat.color.set(0xfec50c);
   lit(); toast(label + '!');
-  mg = {type, win: () => end(true), gate: () => cps[i],
+  mg = {type, win: () => end(true), lose: () => end(false), gate: () => cps[i],
     update(dt, t) {
       left -= dt; $('objT').textContent = `${label} (${i}/${cps.length}) · ${Math.ceil(left)} s`;
       if (type === 'race') for (const c of cps) c.o.rotation.z = Math.sin(t * 2) * 0.1;
@@ -939,7 +1110,7 @@ addEventListener('keydown', e => {
     else if (!dlg.q && ['Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat) { e.preventDefault(); advance(); }
     return;
   }
-  if (riding) { if (e.code === 'Space') riding.u = 1; return; }
+  if (riding) { if (riding.fight) riding.fight.key(e.code); else if (e.code === 'Space') riding.u = cableDue(riding.tp) ? Math.max(riding.u, 0.45) : 1; return; }
   if (e.code === 'Space' && mg && mg.attack) return mg.attack();
   if (e.code === 'KeyE' && near && !mg) return near.tp ? travel(near.tp) : talk(near.id);
   if (e.code === 'KeyM') { muted = !muted; setMute(); if (muted) voice.pause(); return toast(muted ? 'Sound off' : 'Sound on'); }
@@ -972,10 +1143,10 @@ function update(dt, t) {
     }
     moving = len ? 1 : 0;
   }
-  traffic(dt, t);
-  if (mg && mg.update) mg.update(dt, t);
-  if (mg && mg.type === 'aitys') { mg.left -= dt; $('tbarV').style.width = Math.max(0, mg.left / 20 * 100) + '%'; if (mg.left <= 0) mg.pick(-1); }
+  traffic(dt, t); thief(dt);
   if (myHorse.visible) gallop(myHorse, moving, t); else animate(player, playing && !dlg ? moving : 0, t);
+  if (mg && mg.update) mg.update(dt, t); // after the walk cycle, so a sabre swing can pose the arm
+  if (mg && mg.type === 'aitys') { mg.left -= dt; $('tbarV').style.width = Math.max(0, mg.left / 20 * 100) + '%'; if (mg.left <= 0) mg.pick(-1); }
   const py = height(S.x, S.z);
   player.position.set(S.x, py + (myHorse.visible ? RIDE_Y : 0), S.z);
   myHorse.position.set(S.x, py, S.z); myHorse.rotation.y = player.rotation.y;
@@ -985,11 +1156,14 @@ function update(dt, t) {
   camD += (want - camD) * Math.min(1, dt * (want < camD ? 12 : 3));
   const sp = dlg && (NPC[speaker] || (speaker === 'shadow' && SH.g.visible && SH));
   if (riding) { // ride shot: circle the cable car, or follow the bus
-    const tp = riding.tp; riding.u += dt / tp.dur;
+    const tp = riding.tp;
+    if (cableDue(tp) && riding.u >= 0.45 && !riding.fight) riding.fight = cableFight();
+    if (!riding.fight) riding.u += dt / tp.dur;
     if (tp.cable) {
-      const p = tp.cable(Math.min(riding.u, 1)), a = 0.6 + riding.u * 1.8;
+      const p = tp.cable(Math.min(riding.u, 1)), a = 0.6 + riding.u * 1.8, F = riding.fight;
       cabin.position.set(p.x, p.y, p.z); player.position.set(p.x, p.y - 1.35, p.z);
-      camera.position.set(p.x + Math.cos(a) * 16, p.y + 5, p.z + Math.sin(a) * 16); camera.lookAt(p.x, p.y - 2, p.z);
+      if (F) { F.update(dt, t, p); camera.position.set(p.x - F.dir.x * 15, p.y + 4, p.z - F.dir.z * 15); camera.lookAt(p.x, p.y - 1, p.z); }
+      else { camera.position.set(p.x + Math.cos(a) * 16, p.y + 5, p.z + Math.sin(a) * 16); camera.lookAt(p.x, p.y - 2, p.z); }
     } else {
       const u = tp.bus(Math.min(riding.u, 1)), r = routeAt(u), l = Math.hypot(r.dx, r.dz), s = tp.bus(1) ? 1 : -1, vx = r.dx / l * s, vz = r.dz / l * s;
       bus.position.set(r.x, 0, r.z); bus.rotation.y = Math.atan2(vx, vz);
@@ -1015,7 +1189,7 @@ function update(dt, t) {
     if (d < 3.5 && (!near || d < near.d)) near = {id: n.id, d};
   }
   for (const tp of TRAVEL) { const d = Math.hypot(tp.x - S.x, tp.z - S.z); if (d < 5 && (!near || d < near.d)) near = {tp, d}; }
-  if (SH.g.visible) animate(SH.g, 0, t, speaker === 'shadow' && $('who').textContent === SHADOW_NAME);
+  if (SH.g.visible && !(mg && mg.type === 'battle')) animate(SH.g, 0, t, speaker === 'shadow' && $('who').textContent === SHADOW_NAME);
   $('prompt').hidden = !(playing && near && !dlg && !riding && !mg);
   if (near) $('pn').textContent = near.tp ? near.tp.name : 'talk to ' + NPC[near.id].name;
   const ct = (t * 0.04) % 1; if (!(riding && riding.tp.cable)) cabin.position.set(LX + (TOP[0] - LX) * ct, lowY + (topY - lowY) * ct + 7.5, LZ + (TOP[1] - LZ) * ct);
@@ -1070,5 +1244,5 @@ function boot(d) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid,
-  mg: () => mg && mg.type, traffic: () => [cars.filter(a => a.on).length, walkers.filter(a => a.on).length, LANES[0].length, LANES[1].length, cars[0]], win: () => mg && mg.win(), riding: () => !!riding}; // used by the self-check script
+  mg: () => mg && mg.type, traffic: () => [cars.filter(a => a.on).length, walkers.filter(a => a.on).length, LANES[0].length, LANES[1].length, cars[0]], win: () => riding && riding.fight ? riding.fight.end(true) : mg && mg.win(), riding: () => !!riding, calm: () => { calm = true; }, thief: () => { calm = false; thiefT = 0; }}; // used by the self-check script
 }

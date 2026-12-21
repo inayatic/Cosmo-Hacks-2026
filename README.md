@@ -12,11 +12,14 @@ A story-driven 3D browser game on the real streets of Almaty. A grey mist called
 
 | Chapter | Place | Character | What you do |
 |---|---|---|---|
-| I. The Poet's Words | Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find his lost pages, then win an aitys (poetry duel) against the Shadow Akyn |
-| II. The Soldier's Oath | Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions, then run his orders to three posts against the clock |
-| III. The Khan's Sabre | Republic Square, Independence Monument | Abylai Khan | Collect the Golden Man, then fight shadow riders on horseback |
-| IV. The Explorer's Road | Kok-Tobe hill (cable car) | Shokan Valikhanov | Bring back his map and compass, then sneak past the sentries to his diary |
-| V. The Ice of Medeu | Medeu ice rink (bus 12) | Aruzhan, a skater (fictional) | Skate through the gates, then the final memory test |
+| I. The Poet's Words | Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find his lost pages, win an aitys (poetry duel) against the Shadow Akyn, then beat his Ink Shadow with the sabre |
+| II. The Soldier's Oath | Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions, run his orders to three posts against the clock, then face the Shadow of Fear |
+| III. The Khan's Sabre | Republic Square, Independence Monument | Abylai Khan | Collect the Golden Man, then fight shadow riders and their champion on horseback |
+| IV. The Explorer's Road | Kok-Tobe hill (cable car) | Shokan Valikhanov | Defend the cable car from shadows on the way up, bring back his map and compass, sneak past the sentries, then beat their captain |
+| V. The Ice of Medeu | Medeu ice rink (bus 12) | Aruzhan, a skater (fictional) | Skate through the gates, then outrun a mudflow down the gorge (the real 1973 mudflow was stopped by the Medeu dam) |
+| VI. The Last Aitys | Republic Square | Abylai Khan | Break the Shadow Akyn's shield with three answers, beat his shadow army on horseback, then defeat the giant himself |
+
+Between chapters, memory thieves appear in the city: nearby passers-by turn grey until you catch the thief.
 
 ## How to run
 
