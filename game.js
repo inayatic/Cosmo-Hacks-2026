@@ -3,11 +3,11 @@ const T = THREE, $ = id => document.getElementById(id);
 
 // ---------- Story: edit this part to change characters, tasks and places ----------
 const NPC = {
-  abai:    {name: 'Abai Kunanbaiuly',    voice: 'pqHfZKP75CvOlQylNhV4', x: 10,  z: -80, robe: 0x3b4a6b, hat: 'fur',    where: 'on the Arbat (Zhibek Zholy street)'},
-  momysh:  {name: 'Bauyrzhan Momyshuly', voice: 'pNInz6obpgDQGcFmaJgB', x: 70,  z: -51, robe: 0x5b6b3a, hat: 'cap',    where: 'in Panfilov Park, by the wooden cathedral'},
-  abylai:  {name: 'Abylai Khan',         voice: 'nPczCjzI2devNBz1zQrb', x: -20, z: 26,  robe: 0x8a1c2b, hat: 'fur',    where: 'on Republic Square, by the Independence Monument'},
-  shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', x: 76,  z: 64,  robe: 0x2d5f73, hat: 'kalpak', where: 'on top of Kok-Tobe hill'},
-  aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', x: 40,  z: 134, robe: 0x00afca, hat: 'hair',   where: 'at the Medeu ice rink in the mountains'}
+  abai:    {name: 'Abai Kunanbaiuly',    voice: 'pqHfZKP75CvOlQylNhV4', x: 10,  z: -80, look: {coat: 0x2f3a56, trim: 0xc9a227, robe: 1, pants: 0x2a2a2a, boots: 0x3a2616, hair: 0x2a2a2a, beard: 0x3a3a3a, hat: 'skullcap', extra: 'book'}, where: 'on the Arbat (Zhibek Zholy street)'},
+  momysh:  {name: 'Bauyrzhan Momyshuly', voice: 'pNInz6obpgDQGcFmaJgB', x: 70,  z: -51, look: {coat: 0x7d7f4e, pants: 0x6b6d42, boots: 0x1a1a1a, hair: 0x1f1a17, belt: 0x4a3020, hat: 'officer', extra: 'officer'}, where: 'in Panfilov Park, by the wooden cathedral'},
+  abylai:  {name: 'Abylai Khan',         voice: 'nPczCjzI2devNBz1zQrb', x: -20, z: 26,  look: {coat: 0x8a1c2b, trim: 0xe6b422, robe: 1, pants: 0x3a2616, boots: 0x2a1a10, hair: 0x1a1a1a, beard: 0x222222, hat: 'khan', extra: 'sword'}, where: 'on Republic Square, by the Independence Monument'},
+  shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', x: 76,  z: 64,  look: {coat: 0x1f2a44, trim: 0xe6b422, pants: 0x1f2a44, boots: 0x111111, hair: 0x1a1410, mustache: 1, extra: 'uniform'}, where: 'on top of Kok-Tobe hill'},
+  aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', x: 40,  z: 134, look: {coat: 0xd8342c, pants: 0x2b2b44, boots: 0xffffff, hair: 0x2b1d14, hat: 'ponytail', extra: 'skater'}, where: 'at the Medeu ice rink in the mountains'}
 };
 const STAGES = [
   {npc: 'abai',
@@ -177,17 +177,60 @@ for (let i = 0; i < 16; i++) {
 }
 
 // ---------- People ----------
-function person(robe, hat) {
+// Characters are built from simple shapes; `look` (in NPC above) picks clothes, hair and props.
+const SKIN = 0xd9a77c;
+function person(o) {
   const g = new T.Group();
-  mesh(new T.CylinderGeometry(0.55, 0.9, 2.2, 10), robe, 0, 1.1, 0, g);
-  mesh(new T.CylinderGeometry(0.72, 0.75, 0.18, 12), GOLD, 0, 1.3, 0, g);
-  mesh(new T.SphereGeometry(0.55, 12, 10), 0xe8b98a, 0, 2.65, 0, g);
-  box(0.12, 0.12, 0.05, 0x222222, -0.2, 2.75, 0.52, g); box(0.12, 0.12, 0.05, 0x222222, 0.2, 2.75, 0.52, g);
-  if (hat === 'fur') { mesh(new T.CylinderGeometry(0.64, 0.64, 0.4, 12), 0x6b4a2b, 0, 3.05, 0, g); mesh(new T.ConeGeometry(0.5, 0.7, 12), robe, 0, 3.55, 0, g); }
-  if (hat === 'cap') { mesh(new T.CylinderGeometry(0.66, 0.55, 0.3, 12), 0x4b5d3a, 0, 3.15, 0, g); box(0.6, 0.06, 0.35, 0x222222, 0, 3.02, 0.5, g); }
-  if (hat === 'kalpak') mesh(new T.ConeGeometry(0.62, 1.2, 12), 0xf5f5f0, 0, 3.6, 0, g);
-  if (hat === 'hair') mesh(new T.SphereGeometry(0.6, 12, 10), 0x2b1d14, 0, 2.8, -0.1, g);
+  const cyl = (rt, rb, h, c, x, y, z, p = g) => mesh(new T.CylinderGeometry(rt, rb, h, 12), c, x, y, z, p);
+  const sph = (r, c, x, y, z, p = g) => mesh(new T.SphereGeometry(r, 14, 10), c, x, y, z, p);
+  const cap = (r, c, x, y, z, p) => mesh(new T.SphereGeometry(r, 14, 8, 0, 6.283, 0, Math.PI / 2), c, x, y, z, p);
+  const pivot = (x, y, p = g) => { const q = new T.Group(); q.position.set(x, y, 0); p.add(q); return q; };
+  const legs = [-0.25, 0.25].map(x => {
+    const l = pivot(x, 1.55); cyl(0.2, 0.17, 1.4, o.pants, 0, -0.7, 0, l); box(0.34, 0.25, 0.55, o.boots, 0, -1.43, 0.08, l);
+    if (o.extra === 'skater') box(0.06, 0.08, 0.7, 0xb8c2cc, 0, -1.6, 0.08, l);
+    return l;
+  });
+  if (o.robe) { cyl(0.52, 0.85, 2, o.coat, 0, 1.75, 0); box(0.14, 2, 0.06, o.trim, 0, 1.75, 0.68).rotation.x = -0.16; cyl(0.66, 0.66, 0.16, 0xe6b422, 0, 2, 0); }
+  else { cyl(0.52, 0.58, 1.3, o.coat, 0, 2.15, 0); cyl(0.6, 0.6, 0.14, o.belt || 0x2a2a2a, 0, 1.62, 0); }
+  sph(0.53, o.coat, 0, 2.72, 0).scale.y = 0.55;
+  const arms = [-1, 1].map(s => {
+    const a = pivot(s * 0.66, 2.72); a.rotation.z = s * 0.1;
+    cyl(0.17, 0.15, 1.15, o.coat, 0, -0.55, 0, a); sph(0.15, SKIN, 0, -1.18, 0, a);
+    if (o.trim) cyl(0.16, 0.16, 0.1, o.trim, 0, -1.08, 0, a);
+    return a;
+  });
+  cyl(0.16, 0.18, 0.3, SKIN, 0, 2.95, 0);
+  const h = pivot(0, 3.35);
+  sph(0.42, SKIN, 0, 0, 0, h).scale.y = 1.1;
+  for (const s of [-1, 1]) {
+    sph(0.075, 0xffffff, s * 0.15, 0.05, 0.36, h); sph(0.04, 0x1a1a1a, s * 0.15, 0.05, 0.42, h);
+    box(0.18, 0.04, 0.04, o.hair, s * 0.15, 0.17, 0.39, h);
+  }
+  box(0.08, 0.14, 0.1, 0xc99670, 0, -0.04, 0.43, h); box(0.16, 0.03, 0.03, 0x8a4a3a, 0, -0.21, 0.39, h);
+  sph(0.45, o.hair, 0, 0.1, -0.1, h);
+  if (o.beard) { sph(0.3, o.beard, 0, -0.32, 0.2, h).scale.set(1, 1.2, 0.8); box(0.3, 0.06, 0.07, o.beard, 0, -0.13, 0.42, h); }
+  if (o.mustache) box(0.3, 0.06, 0.07, o.hair, 0, -0.13, 0.42, h);
+  if (o.hat === 'skullcap') { cap(0.45, 0x1d1d2b, 0, 0.12, 0, h); cyl(0.455, 0.455, 0.07, 0xc9a227, 0, 0.15, 0, h); }
+  if (o.hat === 'khan') { cyl(0.5, 0.5, 0.28, 0x5a3b22, 0, 0.32, 0, h); mesh(new T.ConeGeometry(0.42, 0.85, 12), 0x8a1c2b, 0, 0.88, 0, h); sph(0.1, 0xe6b422, 0, 1.32, 0, h); sph(0.12, 0xffffff, 0, 1.45, 0, h); }
+  if (o.hat === 'officer') {
+    cyl(0.45, 0.45, 0.1, 0x8b1e2d, 0, 0.3, 0, h); cyl(0.52, 0.45, 0.22, o.coat, 0, 0.45, 0, h);
+    box(0.5, 0.04, 0.25, 0x1a1a1a, 0, 0.27, 0.42, h); box(0.1, 0.1, 0.03, 0xd8342c, 0, 0.42, 0.5, h);
+  }
+  if (o.hat === 'ballcap') { cap(0.45, 0xfec50c, 0, 0.12, 0, h); box(0.5, 0.04, 0.3, 0xfec50c, 0, 0.14, 0.5, h); }
+  if (o.hat === 'ponytail') { sph(0.2, o.hair, 0, 0.1, -0.5, h); cyl(0.1, 0.06, 0.7, o.hair, 0, -0.3, -0.55, h); cyl(0.2, 0.2, 0.18, 0xd8342c, 0, -0.45, 0, h); }
+  if (o.extra === 'officer' || o.extra === 'uniform') for (const s of [-1, 1]) box(0.32, 0.05, 0.22, o.extra === 'uniform' ? 0xe6b422 : 0x5a5c38, s * 0.48, 2.98, 0);
+  if (o.extra === 'officer') { const b = box(0.1, 1.5, 0.05, o.belt, 0, 2.2, 0.56); b.rotation.z = 0.6; }
+  if (o.extra === 'uniform') for (let i = 0; i < 4; i++) sph(0.05, 0xe6b422, 0, 2.55 - i * 0.25, 0.56);
+  if (o.extra === 'sword') { const sw = box(0.08, 1.4, 0.12, 0xc0c6cc, -0.75, 1.4, 0.2); sw.rotation.z = 0.25; box(0.3, 0.08, 0.12, 0xe6b422, -0.6, 2.05, 0.2); }
+  if (o.extra === 'book') box(0.4, 0.5, 0.12, 0x6b2a1a, 0, -1.2, 0.2, arms[0]);
+  if (o.extra === 'backpack') box(0.8, 1, 0.4, 0xfec50c, 0, 2.2, -0.7);
+  g.userData = {legs, arms};
   scene.add(g); return g;
+}
+function animate(g, walk, t, talking) {
+  const {legs, arms} = g.userData, s = Math.sin(t * 9) * walk;
+  legs[0].rotation.x = s * 0.6; legs[1].rotation.x = -s * 0.6;
+  arms[0].rotation.x = -s * 0.5; arms[1].rotation.x = talking ? -0.9 + Math.sin(t * 4) * 0.25 : s * 0.5;
 }
 function label(text, g) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
@@ -196,14 +239,13 @@ function label(text, g) {
   x.fillStyle = 'rgba(13,43,69,.85)'; x.fillRect((512 - w) / 2, 10, w, 76);
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 50);
   const s = new T.Sprite(new T.SpriteMaterial({map: new T.CanvasTexture(c), depthTest: false}));
-  s.scale.set(8, 1.5, 1); s.position.y = 4.8; g.add(s);
+  s.scale.set(8, 1.5, 1); s.position.y = 4.8; g.add(s); return s;
 }
 for (const [id, n] of Object.entries(NPC)) {
-  n.g = person(n.robe, n.hat); n.g.position.set(n.x, height(n.x, n.z), n.z);
-  n.g.rotation.y = Math.PI; label(n.name, n.g); n.id = id;
+  n.g = person(n.look); n.g.position.set(n.x, height(n.x, n.z), n.z);
+  n.g.rotation.y = Math.PI; n.tag = label(n.name, n.g); n.id = id;
 }
-const player = person(0x00afca, 'cap');
-box(0.8, 1, 0.4, 0xfec50c, 0, 1.5, -0.75, player);
+const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
 
 const marker = mesh(new T.OctahedronGeometry(0.7), 0xfec50c, 0, 0, 0, scene, false);
 const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 80, 12, 1, true), new T.MeshBasicMaterial({color: 0xfec50c, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide}));
@@ -334,7 +376,7 @@ canvas.onpointerup = () => { drag = null; canvas.style.cursor = 'grab'; };
 
 // ---------- Loop ----------
 const k = (...c) => c.some(x => keys.has(x)) ? 1 : 0;
-let last = performance.now(), saveT = 0, camD = 20;
+let last = performance.now(), saveT = 0, camD = 20, moving = 0;
 function update(dt, t) {
   const fx = Math.sin(S.yaw), fz = Math.cos(S.yaw);
   if (playing && !dlg) {
@@ -351,22 +393,32 @@ function update(dt, t) {
       S.x = Math.min(Math.max(x, -150), 190); S.z = Math.min(Math.max(z, -145), 168);
       player.rotation.y = Math.atan2(mx, mz);
     }
-    player.children[0].position.y = 1.1 + (len ? Math.abs(Math.sin(t * 10)) * 0.15 : 0);
+    moving = len ? 1 : 0;
   }
+  animate(player, playing && !dlg ? moving : 0, t);
   const py = height(S.x, S.z);
   player.position.set(S.x, py, S.z);
   // pull the camera in when a building stands between it and the player
   let want = 20;
   for (let d = 2; d <= 20; d++) if (colliders.some(c => Math.abs(S.x - fx * d - c.x) < c.hw + 0.6 && Math.abs(S.z - fz * d - c.z) < c.hd + 0.6)) { want = Math.max(d - 1.5, 3); break; }
   camD += (want - camD) * Math.min(1, dt * (want < camD ? 12 : 3));
-  camera.position.set(S.x - fx * camD, py + 2 + Math.max(camD * 0.55, 10), S.z - fz * camD);
-  camera.lookAt(S.x + fx * 6, py + 2, S.z + fz * 6);
+  const sp = dlg && NPC[speaker];
+  if (sp) { // conversation shot: both characters from the side
+    const vx = sp.x - S.x, vz = sp.z - S.z, l = Math.hypot(vx, vz) || 1, mx = (S.x + sp.x) / 2, mz = (S.z + sp.z) / 2;
+    const my = (py + height(sp.x, sp.z)) / 2;
+    camera.position.set(mx - vz / l * 9 - vx / l * 2, my + 3.4, mz + vx / l * 9 - vz / l * 2);
+    camera.lookAt(mx, my + 2.4, mz);
+  } else {
+    camera.position.set(S.x - fx * camD, py + 2 + Math.max(camD * 0.55, 10), S.z - fz * camD);
+    camera.lookAt(S.x + fx * 6, py + 2, S.z + fz * 6);
+  }
   sun.position.set(S.x - 40, py + 100, S.z + 60); sun.target.position.set(S.x, py, S.z);
 
   near = null;
   for (const n of Object.values(NPC)) {
     const d = Math.hypot(n.x - S.x, n.z - S.z);
     if (d < 12) n.g.rotation.y = Math.atan2(S.x - n.x, S.z - n.z);
+    animate(n.g, 0, t, dlg && speaker === n.id); n.tag.visible = !dlg;
     if (d < 4.5 && (!near || d < near.d)) near = {id: n.id, d};
   }
   $('prompt').hidden = !(playing && near && !dlg);
