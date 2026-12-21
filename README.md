@@ -27,6 +27,7 @@ Open `index.html` in a browser. No install and no server are needed, and it work
 - WASD or arrow keys: walk, Shift: run
 - Drag the mouse: turn the camera
 - E: talk, Space or Enter: continue a dialogue, 1–3: answer a quiz question
+- M: mute or unmute the voices
 - The golden arrow and light beam point to your next goal
 
 Progress is saved in the browser automatically.
@@ -34,6 +35,14 @@ Progress is saved in the browser automatically.
 ## Editing the story
 
 All characters, dialogue, tasks and item positions are in the `NPC` and `STAGES` lists at the top of `game.js`.
+
+## Voices
+
+Every scripted line is voiced with ElevenLabs text-to-speech and stored in `audio/`, so the game works offline. After changing any line in `game.js`, regenerate the missing files:
+
+```bash
+ELEVENLABS_API_KEY=your-key node tools/voice.js
+```
 
 ## Notes
 

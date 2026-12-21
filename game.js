@@ -3,11 +3,11 @@ const T = THREE, $ = id => document.getElementById(id);
 
 // ---------- Story: edit this part to change characters, tasks and places ----------
 const NPC = {
-  abai:    {name: 'Abai Kunanbaiuly',    x: 10,  z: -80, robe: 0x3b4a6b, hat: 'fur',    where: 'on the Arbat (Zhibek Zholy street)'},
-  momysh:  {name: 'Bauyrzhan Momyshuly', x: 70,  z: -51, robe: 0x5b6b3a, hat: 'cap',    where: 'in Panfilov Park, by the wooden cathedral'},
-  abylai:  {name: 'Abylai Khan',         x: -20, z: 26,  robe: 0x8a1c2b, hat: 'fur',    where: 'on Republic Square, by the Independence Monument'},
-  shokan:  {name: 'Shokan Valikhanov',   x: 76,  z: 64,  robe: 0x2d5f73, hat: 'kalpak', where: 'on top of Kok-Tobe hill'},
-  aruzhan: {name: 'Aruzhan',             x: 40,  z: 134, robe: 0x00afca, hat: 'hair',   where: 'at the Medeu ice rink in the mountains'}
+  abai:    {name: 'Abai Kunanbaiuly',    voice: 'pqHfZKP75CvOlQylNhV4', x: 10,  z: -80, robe: 0x3b4a6b, hat: 'fur',    where: 'on the Arbat (Zhibek Zholy street)'},
+  momysh:  {name: 'Bauyrzhan Momyshuly', voice: 'pNInz6obpgDQGcFmaJgB', x: 70,  z: -51, robe: 0x5b6b3a, hat: 'cap',    where: 'in Panfilov Park, by the wooden cathedral'},
+  abylai:  {name: 'Abylai Khan',         voice: 'nPczCjzI2devNBz1zQrb', x: -20, z: 26,  robe: 0x8a1c2b, hat: 'fur',    where: 'on Republic Square, by the Independence Monument'},
+  shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', x: 76,  z: 64,  robe: 0x2d5f73, hat: 'kalpak', where: 'on top of Kok-Tobe hill'},
+  aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', x: 40,  z: 134, robe: 0x00afca, hat: 'hair',   where: 'at the Medeu ice rink in the mountains'}
 };
 const STAGES = [
   {npc: 'abai',
@@ -48,6 +48,10 @@ const STAGES = [
           "This rink lies about 1,700 metres above sea level, in the mountains above Almaty.",
           "You met Abai, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov. Now you know Almaty's story. Well done, explorer!"]}
 ];
+const IDLE = {past: 'Thank you again, friend! Good luck on your journey.', future: 'Not yet, traveller. Someone else is waiting for you first. Follow the golden arrow!'};
+const quizLine = (i, n, q) => `Question ${i + 1} of ${n}: ${q}`;
+// Voice files are named audio/<npc>-<hash of line>.mp3; tools/voice.js generates them from the lists above.
+const hash = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 
 // ---------- Scene ----------
 let seed = 7;
@@ -256,17 +260,19 @@ let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, 2200); }
 
 // ---------- Dialogue ----------
-let dlg = null;
-function showLine() { $('dlg').hidden = false; $('ch').innerHTML = ''; $('nx').hidden = false; $('txt').textContent = dlg.lines[dlg.i]; $('nx').focus(); }
+let dlg = null, speaker = null, muted = false;
+const voice = new Audio();
+function speak(text) { voice.pause(); if (muted || !speaker) return; voice.src = `audio/${speaker}-${hash(text)}.mp3`; voice.play().catch(() => {}); }
+function showLine() { $('dlg').hidden = false; $('ch').innerHTML = ''; $('nx').hidden = false; $('txt').textContent = dlg.lines[dlg.i]; speak(dlg.lines[dlg.i]); $('nx').focus(); }
 function say(name, lines, then) { dlg = {lines, i: 0, then}; $('who').textContent = name; showLine(); }
-function closeDlg() { dlg = null; $('dlg').hidden = true; canvas.focus(); }
+function closeDlg() { voice.pause(); dlg = null; $('dlg').hidden = true; canvas.focus(); }
 function advance() {
   if (!dlg || dlg.q) return;
   if (++dlg.i < dlg.lines.length) return showLine();
   const then = dlg.then; closeDlg(); then && then();
 }
 function ask(name, q, opts, a, then) {
-  dlg = {q: true}; $('who').textContent = name; $('txt').textContent = q; $('nx').hidden = true; $('dlg').hidden = false;
+  dlg = {q: true}; $('who').textContent = name; $('txt').textContent = q; speak(q); $('nx').hidden = true; $('dlg').hidden = false;
   $('ch').innerHTML = opts.map((o, k) => `<button data-k="${k}">${k + 1}. ${o}</button>`).join('');
   $('ch').querySelectorAll('button').forEach(b => b.onclick = () => {
     if (+b.dataset.k === a) { toast('Correct!'); closeDlg(); then(); }
@@ -277,15 +283,16 @@ function ask(name, q, opts, a, then) {
 function quiz(name, qs, i, then) {
   if (i >= qs.length) return then();
   const [q, o, a] = qs[i];
-  ask(name, `Question ${i + 1} of ${qs.length}: ${q}`, o, a, () => quiz(name, qs, i + 1, then));
+  ask(name, quizLine(i, qs.length, q), o, a, () => quiz(name, qs, i + 1, then));
 }
 function nextStage() { S.stage++; S.phase = 'meet'; S.got = []; objective(); save(); }
 function talk(id) {
   const st = STAGES[S.stage], n = NPC[id];
   S.yaw = Math.atan2(n.x - S.x, n.z - S.z); // face the person you talk to
+  speaker = id;
   if (st.npc !== id) {
     const idx = STAGES.findIndex(s => s.npc === id);
-    return say(n.name, [idx < S.stage ? 'Thank you again, friend! Good luck on your journey.' : 'Not yet, traveller. Someone else is waiting for you first. Follow the golden arrow!']);
+    return say(n.name, [idx < S.stage ? IDLE.past : IDLE.future]);
   }
   if (S.phase === 'meet') say(n.name, st.talk, () => {
     if (st.quiz) quiz(n.name, st.quiz, 0, () => say(n.name, st.done, nextStage));
@@ -314,6 +321,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'KeyE' && near) return talk(near.id);
+  if (e.code === 'KeyM') { muted = !muted; return toast(muted ? 'Voices off' : 'Voices on'); }
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
