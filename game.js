@@ -123,12 +123,29 @@ const renderer = new T.WebGLRenderer({canvas, antialias: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+// every colour in this file is written as sRGB hex; convert to the linear space the renderer works in
+const setHex = T.Color.prototype.setHex;
+T.Color.prototype.setHex = function (h) { return setHex.call(this, h).convertSRGBToLinear(); };
 const scene = new T.Scene();
-scene.background = new T.Color(0xa9d6ee);
-scene.fog = new T.Fog(0xa9d6ee, 250, 1200);
+const HORIZON = new T.Color(0xc4d3e4);
+scene.background = HORIZON.clone();
+scene.fog = new T.Fog(0, 300, 1600); scene.fog.color.copy(HORIZON);
 const camera = new T.PerspectiveCamera(55, 1, 0.3, 8000);
-scene.add(new T.HemisphereLight(0xffffff, 0x6b8f5a, 0.75));
-const sun = new T.DirectionalLight(0xfff2d6, 0.85);
+// textures and models come as data URIs from assets.js (CC0 textures and sky from Poly Haven)
+const texLoader = new T.TextureLoader();
+function tex(name, repeat = 1) {
+  const t = texLoader.load(ASSETS[name]); t.encoding = T.sRGBEncoding;
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+texLoader.load(ASSETS['sky.jpg'], t => {
+  t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.sRGBEncoding; scene.background = t;
+  scene.environment = new T.PMREMGenerator(renderer).fromEquirectangular(t).texture;
+});
+scene.add(new T.HemisphereLight(0xdfeeff, 0x6b7f5a, 0.35));
+const sun = new T.DirectionalLight(0xfff0dd, 2.4);
+const SUN = new T.Vector3(0.55, 0.73, 0.4).normalize(); // where the sun is in the sky picture
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, {left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400});
@@ -137,12 +154,14 @@ const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.
 addEventListener('resize', resize); resize();
 
 const mats = {};
-const M = c => mats[c] || (mats[c] = new T.MeshLambertMaterial({color: c}));
+const std = o => new T.MeshStandardMaterial({roughness: 0.9, metalness: 0, ...o});
+const M = c => mats[c] || (mats[c] = std({color: c}));
 function mesh(geo, c, x, y, z, p = scene, shadow = true) {
   const m = new T.Mesh(geo, typeof c === 'number' ? M(c) : c); m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = shadow; p.add(m); return m;
 }
 const box = (w, h, d, c, x, y, z, p) => mesh(new T.BoxGeometry(w, h, d), c, x, y, z, p);
+const worldUV = (pos, k) => pos.filter((_, i) => i % 3 !== 1).map(v => v / k); // x,z -> u,v
 function geo(pos, colors, uv) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -154,18 +173,34 @@ const colliders = [];
 const block = (x, z, hw, hd) => colliders.push({x, z, hw, hd});
 
 // ground: a wide plain, the city ground with the Kok-Tobe hill on it
-mesh(new T.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), 0x86a86a, MED.x, -0.3, MB[3], scene, false).receiveShadow = true;
+const GRASS = tex('leafy_grass.jpg');
+const grassMat = (size, c) => std({map: tex('leafy_grass.jpg', size / 10), color: c});
+mesh(new T.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), grassMat(30000, 0xb4c49a), MED.x, -0.3, MB[3], scene, false).receiveShadow = true;
 const G0 = MB[0] - 300, G1 = MB[1] + 300, H0 = MB[2] - 300, H1 = MB[3] + 300;
 const gg = new T.PlaneGeometry(G1 - G0, H1 - H0, 160, 160).rotateX(-Math.PI / 2), gp = gg.attributes.position;
 for (let i = 0; i < gp.count; i++) gp.setY(i, height(gp.getX(i) + (G0 + G1) / 2, gp.getZ(i) + (H0 + H1) / 2));
 gg.computeVertexNormals();
-mesh(gg, 0x8db06f, (G0 + G1) / 2, 0, (H0 + H1) / 2).castShadow = false;
+mesh(gg, grassMat(G1 - G0, 0xa8c888), (G0 + G1) / 2, 0, (H0 + H1) / 2).castShadow = false;
 
 // buildings: real footprints, one merged mesh for walls (with windows) and one for roofs
-const wc = document.createElement('canvas'); wc.width = wc.height = 64;
+// one facade cell (1.5 x 1.5 units = one floor, one window): plaster with a framed window
+const wc = document.createElement('canvas'); wc.width = wc.height = 256;
 const wx = wc.getContext('2d');
-wx.fillStyle = '#fff'; wx.fillRect(0, 0, 64, 64); wx.fillStyle = '#5f7889'; wx.fillRect(16, 12, 32, 36); wx.fillStyle = '#93abbb'; wx.fillRect(16, 12, 32, 9);
-const winTex = new T.CanvasTexture(wc); winTex.wrapS = winTex.wrapT = T.RepeatWrapping;
+const winTex = new T.CanvasTexture(wc); winTex.wrapS = winTex.wrapT = T.RepeatWrapping; winTex.encoding = T.sRGBEncoding;
+winTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+function facade(img) {
+  wx.fillStyle = '#ece6da'; wx.fillRect(0, 0, 256, 256);
+  if (img) { wx.globalAlpha = 0.55; wx.drawImage(img, 0, 0, 256, 256); wx.globalAlpha = 1; }
+  wx.fillStyle = 'rgba(0,0,0,.18)'; wx.fillRect(62, 46, 140, 170);        // recess shadow
+  wx.fillStyle = '#e9e4da'; wx.fillRect(56, 40, 144, 168);                 // frame
+  const g = wx.createLinearGradient(0, 48, 0, 200); g.addColorStop(0, '#c9dbea'); g.addColorStop(0.45, '#6f8aa0'); g.addColorStop(1, '#33475a');
+  wx.fillStyle = g; wx.fillRect(64, 48, 128, 152);                          // glass with the sky in it
+  wx.fillStyle = 'rgba(255,255,255,.25)'; wx.beginPath(); wx.moveTo(64, 48); wx.lineTo(120, 48); wx.lineTo(64, 120); wx.fill();
+  wx.fillStyle = '#e9e4da'; wx.fillRect(125, 48, 6, 152); wx.fillRect(64, 92, 128, 6); // mullions
+  wx.fillStyle = '#d8d2c4'; wx.fillRect(50, 206, 156, 9); wx.fillStyle = 'rgba(0,0,0,.25)'; wx.fillRect(50, 215, 156, 5); // sill
+  winTex.needsUpdate = true;
+}
+facade(); { const im = new Image(); im.onload = () => facade(im); im.src = ASSETS['plastered_wall.jpg']; }
 const PAL = [[0xeadbc4, 0xd8c1a0, 0xf2e7d5, 0xcfb99d, 0xe6cfbb, 0xd9cfc0], [0xbccdd9, 0xa8bccb, 0xd6dee4], [0xe3ddd2, 0xd3c8b7, 0xcac1b3, 0xe8e1d0]];
 const bpoly = [], wp = [], wu = [], wcol = [], rp = [], rcol = [], col = new T.Color(), roofC = new T.Color();
 MAP.b.forEach((b, i) => {
@@ -173,7 +208,7 @@ MAP.b.forEach((b, i) => {
   let cx = 0, cz = 0;
   for (let k = 0; k < n; k++) { cx += c[2 * k]; cz += c[2 * k + 1]; }
   if (height(cx / n, cz / n) > 2) return; // nothing is built on the hill slopes
-  col.setHex(PAL[kind][i % PAL[kind].length]); roofC.copy(col).multiplyScalar(0.72);
+  col.setHex(PAL[kind][i % PAL[kind].length]); roofC.copy(col).multiplyScalar(0.6);
   let d = 0;
   for (let k = 0; k < n; k++) {
     const ax = c[2 * k], az = c[2 * k + 1], bx = c[(2 * k + 2) % (2 * n)], bz = c[(2 * k + 3) % (2 * n)];
@@ -188,8 +223,8 @@ MAP.b.forEach((b, i) => {
   const xs = c.filter((_, j) => j % 2 === 0), zs = c.filter((_, j) => j % 2);
   bpoly.push({c, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs)});
 });
-const walls = new T.Mesh(geo(wp, wcol, wu), new T.MeshLambertMaterial({map: winTex, vertexColors: true, side: T.DoubleSide}));
-const roofs = new T.Mesh(geo(rp, rcol), new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide}));
+const walls = new T.Mesh(geo(wp, wcol, wu), std({map: winTex, vertexColors: true, side: T.DoubleSide}));
+const roofs = new T.Mesh(geo(rp, rcol, worldUV(rp, 6)), std({vertexColors: true, map: tex('concrete_floor_02.jpg'), side: T.DoubleSide}));
 for (const m of [walls, roofs]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
 
 // collisions: point-in-footprint test over a grid of buildings
@@ -226,7 +261,7 @@ for (const r of MAP.r) {
     }
   }
 }
-[0x56585f, 0xcfae86].forEach((c, k) => { const m = mesh(geo(rd[k]), new T.MeshLambertMaterial({color: c, side: T.DoubleSide}), 0, 0, 0); m.castShadow = false; });
+[[0xd0d0d0, 'asphalt_02.jpg', 8], [0xffffff, 'square_pavers.jpg', 3]].forEach(([c, t, sc], k) => { const m = mesh(geo(rd[k], null, worldUV(rd[k], sc)), std({color: c, map: tex(t), side: T.DoubleSide}), 0, 0, 0); m.castShadow = false; });
 const onRoad = (x, z) => roadPts.reduce((b, p) => Math.hypot(p[0] - x, p[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? p : b, roadPts[0]);
 
 // parks and trees
@@ -242,7 +277,7 @@ for (const c of MAP.p) {
     if (inside(c, x, z) && !solid(x, z) && Math.hypot(x - POI.cathedral[0], z - POI.cathedral[1]) > 30) trees.push([x, z]);
   }
 }
-mesh(geo(pk), new T.MeshLambertMaterial({color: 0x7fae63, side: T.DoubleSide}), 0, 0, 0).castShadow = false;
+mesh(geo(pk, null, worldUV(pk, 10)), std({color: 0xa9c98a, map: GRASS, side: T.DoubleSide}), 0, 0, 0).castShadow = false;
 for (let i = 0; i < 160; i++) { const a = rnd() * 6.283, r = 70 + rnd() * 160; trees.push([MED.x + Math.cos(a) * r, MED.z + Math.sin(a) * r]); }
 
 // Panfilov Park's wooden Ascension Cathedral
@@ -300,7 +335,7 @@ const routeAt = u => {
     q.push(ax + nx, 0.05, az + nz, ax - nx, 0.05, az - nz, bx - nx, 0.05, bz - nz, ax + nx, 0.05, az + nz, bx - nx, 0.05, bz - nz, bx + nx, 0.05, bz + nz);
     if (i % 2 === 0) for (const sd of [-1, 1]) trees.push([ax + nx * sd * (3 + rnd() * 5), az + nz * sd * (3 + rnd() * 5)]);
   }
-  mesh(geo(q), new T.MeshLambertMaterial({color: 0x56585f, side: T.DoubleSide}), 0, 0, 0).castShadow = false;
+  mesh(geo(q, null, worldUV(q, 8)), std({color: 0xd0d0d0, map: tex('asphalt_02.jpg'), side: T.DoubleSide}), 0, 0, 0).castShadow = false;
 }
 const bus = new T.Group(); scene.add(bus);
 box(3, 2.6, 10, 0xf2c230, 0, 1.9, 0, bus); box(3.06, 0.9, 8.6, 0x22313f, 0, 2.5, -0.3, bus); box(3.08, 0.3, 10.04, 0x1f6fb2, 0, 1.2, 0, bus);
@@ -312,18 +347,37 @@ parkBus(0);
 box(44, 0.3, 26, 0xe4f6ff, MED.x, 0.15, MED.z);
 box(44, 6, 5, 0x9aa8b8, MED.x, 3, MED.z + 17); block(MED.x, MED.z + 17, 22, 2.5);
 for (const s of [-1, 1]) { box(5, 5, 26, 0x9aa8b8, MED.x + s * 25, 2.5, MED.z); block(MED.x + s * 25, MED.z, 2.5, 13); }
-const rock = new T.MeshLambertMaterial({color: 0x7b8b9b}), snow = new T.MeshLambertMaterial({color: 0xffffff});
+const rock = std({color: 0x8a8f96, map: tex('concrete_floor_02.jpg', 6)}), snow = std({color: 0xffffff, map: tex('snow_02.jpg', 4)});
 const peak = (x, z, h, r, m1 = rock, m2 = snow) => { mesh(new T.ConeGeometry(r, h, 8), m1, x, h / 2, z, scene, false); mesh(new T.ConeGeometry(r * 0.34, h * 0.32, 8), m2, x, h - h * 0.16 + 0.3, z, scene, false); };
 for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; if (Math.sin(a) < -0.8) continue; peak(MED.x + Math.cos(a) * (300 + rnd() * 120), MED.z + Math.sin(a) * (300 + rnd() * 120), 150 + rnd() * 160, 120 + rnd() * 60); }
 // the Trans-Ili Alatau range south of the city, seen from everywhere
-const far1 = new T.MeshLambertMaterial({color: 0x9aaec2, fog: false}), far2 = new T.MeshLambertMaterial({color: 0xf4f8fb, fog: false});
+const far1 = std({color: 0x9aaec2, fog: false}), far2 = std({color: 0xf4f8fb, fog: false});
 for (let i = 0; i < 16; i++) { const x = MB[0] - 1500 + i * (MB[1] - MB[0] + 3000) / 15 + rnd() * 100; if (Math.abs(x - MED.x) > 650) peak(x, MB[3] + 1200 + rnd() * 300, 450 + rnd() * 400, 420 + rnd() * 200, far1, far2); }
 
-// trees as two instanced meshes
-const tr = new T.InstancedMesh(new T.CylinderGeometry(0.25, 0.3, 2.4, 6), M(0x7a5230), trees.length), cr = new T.InstancedMesh(new T.ConeGeometry(1.8, 4.5, 7), M(0x3f8f4a), trees.length);
-const mtx = new T.Matrix4();
-trees.forEach(([x, z], i) => { const y = height(x, z), s = 0.8 + rnd() * 0.6; mtx.makeScale(s, s, s).setPosition(x, y + 1.2 * s, z); tr.setMatrixAt(i, mtx); mtx.makeScale(s, s, s).setPosition(x, y + 4 * s, z); cr.setMatrixAt(i, mtx); });
-for (const m of [tr, cr]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
+// trees: leafy crowns in the city, Tian Shan spruces in the mountains (instanced, a few shapes each)
+const isSpruce = z => z > MB[3] + 200;
+const leafy = trees.filter(([, z]) => !isSpruce(z)), spruce = trees.filter(([, z]) => isSpruce(z));
+const blob = new T.IcosahedronGeometry(1.6, 1), cone = new T.ConeGeometry(1.7, 3.2, 9);
+const parts = [
+  [leafy, new T.CylinderGeometry(0.22, 0.32, 3.4, 7), 0x6b4a32, [[0, 1.7, 0, 1]]],
+  [leafy, blob, 0x4f7d3a, [[0, 4.2, 0, 1.25], [0.9, 3.6, 0.4, 0.9], [-0.8, 3.8, -0.5, 0.95], [0.1, 5.1, -0.2, 0.85]]],
+  [spruce, new T.CylinderGeometry(0.2, 0.3, 2, 6), 0x5a3d28, [[0, 1, 0, 1]]],
+  [spruce, cone, 0x2f5a3a, [[0, 2.6, 0, 1.25], [0, 4.2, 0, 1], [0, 5.6, 0, 0.75], [0, 6.8, 0, 0.5]]]
+];
+const mtx = new T.Matrix4(), tint = new T.Color();
+for (const [list, g, c, pieces] of parts) {
+  const im = new T.InstancedMesh(g, std({color: 0xffffff, flatShading: g === blob}), list.length * pieces.length);
+  let n = 0;
+  list.forEach(([x, z], i) => {
+    const y = height(x, z), s = 0.8 + ((i * 7919) % 100) / 160, rot = new T.Matrix4().makeRotationY(i);
+    tint.setHex(c).multiplyScalar(0.8 + ((i * 31) % 40) / 100);
+    for (const [dx, dy, dz, k] of pieces) {
+      mtx.makeScale(s * k, s * k, s * k).premultiply(rot).setPosition(x + dx * s, y + dy * s, z + dz * s);
+      im.setMatrixAt(n, mtx); im.setColorAt(n++, tint);
+    }
+  });
+  im.castShadow = im.receiveShadow = true; scene.add(im);
+}
 
 // lamps along the Arbat
 const lampGeo = new T.SphereGeometry(0.45, 8, 6);
@@ -401,7 +455,8 @@ function label(text, g) {
   const w = x.measureText(text).width + 40;
   x.fillStyle = 'rgba(13,43,69,.85)'; x.fillRect((512 - w) / 2, 10, w, 76);
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 50);
-  const s = new T.Sprite(new T.SpriteMaterial({map: new T.CanvasTexture(c), depthTest: false}));
+  const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding;
+  const s = new T.Sprite(new T.SpriteMaterial({map: tx, depthTest: false, toneMapped: false}));
   s.scale.set(8, 1.5, 1); s.position.y = 4.8; g.add(s); return s;
 }
 for (const [id, n] of Object.entries(NPC)) {
@@ -412,28 +467,28 @@ for (const [id, n] of Object.entries(NPC)) {
 const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
 const sabre = box(0.08, 0.12, 1.6, 0xd6dde4, 0, -1.2, 0.8, player.userData.arms[1]); sabre.visible = false;
 
-// horses: the khan's horse for the player, and shadow horses for the raiders
-function horse(c) {
-  const g = new T.Group();
-  box(1.3, 1.3, 3, c, 0, 2.4, 0, g);
-  box(0.8, 1.6, 0.9, c, 0, 3.3, 1.5, g).rotation.x = 0.5;
-  box(0.7, 0.7, 1.4, c, 0, 3.95, 2.15, g);
-  box(0.16, 1.3, 0.6, 0x1a1a1a, 0, 3.6, 1.2, g).rotation.x = 0.5;
-  box(0.25, 1.3, 0.25, 0x1a1a1a, 0, 2.2, -1.7, g).rotation.x = -0.4;
-  const legs = [[-0.45, 1.1], [0.45, -1.1], [0.45, 1.1], [-0.45, -1.1]].map(([x, z]) => {
-    const l = new T.Group(); l.position.set(x, 1.9, z); g.add(l); box(0.3, 1.9, 0.3, c, 0, -0.95, 0, l); box(0.34, 0.2, 0.36, 0x1a1a1a, 0, -1.85, 0, l); return l;
-  });
-  g.userData.legs = legs; g.scale.setScalar(0.6); scene.add(g); return g;
+// horses: a galloping glTF horse (morph animation) for the player and the shadow riders
+const dataBuf = u => Uint8Array.from(atob(u.split(',')[1]), ch => ch.charCodeAt(0)).buffer;
+let HORSE = null; const waiting = [];
+const shadowHorse = std({color: 0x2b2340, emissive: 0x2a1650, morphTargets: true});
+function fillHorse(g) {
+  const m = HORSE.mesh.clone(); m.scale.setScalar(0.0165); m.castShadow = true;
+  if (g.userData.shadow) m.material = shadowHorse;
+  g.add(m); g.userData.mix = new T.AnimationMixer(m); g.userData.mix.clipAction(HORSE.clip).play();
 }
-const gallop = (h, run, t) => h.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 12 + (i > 1 ? 1.6 : 0)) * 0.7 * run);
+new T.GLTFLoader().parse(dataBuf(ASSETS['Horse.glb']), '', gl => {
+  HORSE = {mesh: gl.scene.getObjectByProperty('isMesh', true), clip: gl.animations[0]}; waiting.splice(0).forEach(fillHorse);
+});
+function horse(shadow) { const g = new T.Group(); g.userData.shadow = shadow; scene.add(g); HORSE ? fillHorse(g) : waiting.push(g); return g; }
+const gallop = (h, run, t) => h.userData.mix && h.userData.mix.setTime(run ? t * 1.2 : 0);
 const RIDE_Y = 0.96; // seat height on a horse, in world units
 const seat = (p, on) => p.userData.legs.forEach((l, i) => { l.rotation.z = on ? (i ? 0.7 : -0.7) : 0; l.rotation.x = 0; });
-const myHorse = horse(0x8a5a32); myHorse.visible = false;
+const myHorse = horse(false); myHorse.visible = false;
 // Oblivion's creatures are glowing purple shadows
-const shadowMat = new T.MeshLambertMaterial({color: 0x2b2340, emissive: 0x2a1650});
-const shade = g => { g.traverse(m => { if (m.isMesh) m.material = shadowMat; }); return g; };
+const shadowMat = std({color: 0x2b2340, emissive: 0x2a1650});
+const shade = g => { g.traverse(m => { if (m.isMesh) m.material = m.morphTargetInfluences ? shadowHorse : shadowMat; }); return g; };
 function rider() {
-  const g = new T.Group(), h = horse(0), p = person({coat: 0, pants: 0, boots: 0, hair: 0, hat: 'khan', extra: 'sword'});
+  const g = new T.Group(), h = horse(true), p = person({coat: 0, pants: 0, boots: 0, hair: 0, hat: 'khan', extra: 'sword'});
   g.add(h, p); p.position.y = RIDE_Y; seat(p, true); g.userData.h = h; scene.add(shade(g)); return g;
 }
 const SH = {g: shade(person({coat: 0, robe: 1, trim: 0, pants: 0, boots: 0, hair: 0, beard: 0, hat: 'skullcap', extra: 'book'}))}; // the Shadow Akyn
@@ -455,9 +510,12 @@ ROADS.forEach(r => {
   }
 });
 const CAR_COLORS = [0xffffff, 0xd8d8d8, 0x1a1a1a, 0x2b4f8a, 0xb3242d, 0x8a8f96, 0xf2c230, 0x3d6b3a];
-const carBody = new T.InstancedMesh(new T.BoxGeometry(2.2, 1.1, 4.6), new T.MeshLambertMaterial(), 60);
-const carTop = new T.InstancedMesh(new T.BoxGeometry(1.9, 0.9, 2.4), M(0x22313f), 60);
-for (const m of [carBody, carTop]) { m.castShadow = true; m.frustumCulled = false; scene.add(m); } // instances move all over the map
+// a car: glossy body, a tapered glass cabin (a 4-sided frustum turned square) and four wheels
+const carBody = new T.InstancedMesh(new T.BoxGeometry(2.2, 0.85, 4.6), std({roughness: 0.35, metalness: 0.4}), 60);
+const carTop = new T.InstancedMesh(new T.CylinderGeometry(0.72, 1, 0.75, 4).rotateY(Math.PI / 4).scale(1.45, 1, 1.85), std({color: 0x1c2630, roughness: 0.12, metalness: 0.7}), 60);
+const carWheel = new T.InstancedMesh(new T.CylinderGeometry(0.42, 0.42, 0.32, 14).rotateZ(Math.PI / 2), M(0x151515), 240);
+const WHEELS = [[-1, 1.5], [1, 1.5], [-1, -1.5], [1, -1.5]];
+for (const m of [carBody, carTop, carWheel]) { m.castShadow = true; m.frustumCulled = false; scene.add(m); } // instances move all over the map
 const dummy = new T.Object3D();
 function walker() {
   const g = new T.Group(), c = CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)], legs = [];
@@ -507,25 +565,28 @@ function traffic(dt, t) {
     if (!near && playing) move(a, dt);
     const y = height(a.x, a.z);
     if (a.car) {
-      dummy.position.set(a.x, y + 0.8, a.z); dummy.rotation.set(0, a.yaw, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix);
-      dummy.position.set(a.x - Math.sin(a.yaw) * 0.3, y + 1.8, a.z - Math.cos(a.yaw) * 0.3); dummy.updateMatrix(); carTop.setMatrixAt(a.k, dummy.matrix);
+      const sn = Math.sin(a.yaw), cs = Math.cos(a.yaw);
+      dummy.rotation.set(0, a.yaw, 0);
+      dummy.position.set(a.x, y + 0.75, a.z); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix);
+      dummy.position.set(a.x - sn * 0.25, y + 1.55, a.z - cs * 0.25); dummy.updateMatrix(); carTop.setMatrixAt(a.k, dummy.matrix);
+      WHEELS.forEach(([wx, wz], j) => { dummy.position.set(a.x + cs * wx + sn * wz, y + 0.42, a.z - sn * wx + cs * wz); dummy.updateMatrix(); carWheel.setMatrixAt(a.k * 4 + j, dummy.matrix); });
     } else {
       a.g.position.set(a.x, y, a.z); a.g.rotation.y = a.yaw;
       const s = near ? 0 : Math.sin(t * 7 + a.speed * 10) * 0.5; a.g.userData.legs[0].rotation.x = s; a.g.userData.legs[1].rotation.x = -s;
     }
   }
-  for (const a of cars) if (!a.on) { dummy.position.set(0, -50, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix); carTop.setMatrixAt(a.k, dummy.matrix); }
+  for (const a of cars) if (!a.on) { dummy.position.set(0, -50, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix); carTop.setMatrixAt(a.k, dummy.matrix); for (let j = 0; j < 4; j++) carWheel.setMatrixAt(a.k * 4 + j, dummy.matrix); }
   for (const a of walkers) a.g.visible = !!a.on;
-  carBody.instanceMatrix.needsUpdate = carTop.instanceMatrix.needsUpdate = true;
+  carBody.instanceMatrix.needsUpdate = carTop.instanceMatrix.needsUpdate = carWheel.instanceMatrix.needsUpdate = true;
 }
 cars.forEach(a => carBody.setColorAt(a.k, new T.Color(CAR_COLORS[a.k % CAR_COLORS.length])));
 
 // ---------- Items ----------
 const ITEM = {
-  page: () => new T.Mesh(new T.BoxGeometry(1.2, 0.08, 1.6), new T.MeshLambertMaterial({color: 0xffffff, emissive: 0x666655})),
-  gold: () => new T.Mesh(new T.OctahedronGeometry(0.8), new T.MeshLambertMaterial({color: GOLD, emissive: 0x5a4200})),
-  map: () => new T.Mesh(new T.BoxGeometry(1.6, 0.1, 1.2), new T.MeshLambertMaterial({color: 0xd8b27a, emissive: 0x3a2a10})),
-  compass: () => new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.25, 16), new T.MeshLambertMaterial({color: 0xc0c6cc, emissive: 0x333a40}))
+  page: () => new T.Mesh(new T.BoxGeometry(1.2, 0.08, 1.6), std({color: 0xffffff, emissive: 0x666655})),
+  gold: () => new T.Mesh(new T.OctahedronGeometry(0.8), std({color: GOLD, emissive: 0x5a4200})),
+  map: () => new T.Mesh(new T.BoxGeometry(1.6, 0.1, 1.2), std({color: 0xd8b27a, emissive: 0x3a2a10})),
+  compass: () => new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.25, 16), std({color: 0xc0c6cc, emissive: 0x333a40}))
 };
 const ringGeo = new T.RingGeometry(1.4, 1.9, 24).rotateX(-Math.PI / 2), ringMat = new T.MeshBasicMaterial({color: 0xfec50c});
 let items = [];
@@ -834,11 +895,11 @@ function tune() {
   }
 }
 // Oblivion's grey mist, thinner with every chapter
-const SKY = new T.Color(0xa9d6ee), MIST = new T.Color(0x9b9ea6);
+const MIST = new T.Color(0x9b9ea6);
 function mist(clear) {
   const f = clear ? 0 : Math.max(0, 1 - S.stage / STAGES.length) * 0.85;
-  scene.background.copy(SKY).lerp(MIST, f); scene.fog.color.copy(scene.background);
-  scene.fog.near = 250 - 170 * f; scene.fog.far = 1200 - 750 * f;
+  scene.fog.color.copy(HORIZON).lerp(MIST, f);
+  scene.fog.near = 300 - 220 * f; scene.fog.far = 1600 - 1150 * f;
 }
 
 // ---------- Input ----------
@@ -919,7 +980,7 @@ function update(dt, t) {
     camera.position.set(S.x - fx * camD, py + 1.5 + Math.max(camD * 0.55, 6), S.z - fz * camD);
     camera.lookAt(S.x + fx * 4, py + 1.4, S.z + fz * 4);
   }
-  sun.position.set(S.x - 40, py + 100, S.z + 60); sun.target.position.set(S.x, py, S.z);
+  sun.position.set(S.x + SUN.x * 150, py + SUN.y * 150, S.z + SUN.z * 150); sun.target.position.set(S.x, py, S.z);
 
   near = null;
   for (const n of Object.values(NPC)) {

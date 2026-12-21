@@ -52,3 +52,5 @@ ELEVENLABS_API_KEY=your-key node tools/voice.js
 - The music and sound effects are synthesised in the browser (a plucked-string dombra tune), so there are no music files.
 - Dialogue is written for this game, based on historical facts; please double-check facts before presenting.
 - Built with [Three.js](https://threejs.org) r128 (MIT licence).
+- Sky (HDRI) and ground, road, paving, plaster and snow textures: [Poly Haven](https://polyhaven.com) (CC0). Horse model: from the three.js examples (made for the ro.me project by Mirada).
+- Textures and models live in `tex/` and are packed into `assets.js` as data URIs, so the game still runs from a double-clicked `index.html`: `python3 tools/pack.py > assets.js`.
