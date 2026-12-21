@@ -9,16 +9,27 @@ const NPC = {
   shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', at: 'cableTop', dx: 22, dz: 18,  look: {coat: 0x1f2a44, trim: 0xe6b422, pants: 0x1f2a44, boots: 0x111111, hair: 0x1a1410, mustache: 1, extra: 'uniform'}, where: 'on top of Kok-Tobe hill'},
   aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', at: 'medeu', dx: 0, dz: -20, look: {coat: 0xd8342c, pants: 0x2b2b44, boots: 0xffffff, hair: 0x2b1d14, hat: 'ponytail', extra: 'skater'}, where: 'at the Medeu ice rink in the mountains'}
 };
+// The story: Oblivion, a grey mist, makes the city forget. Each hero gives back one memory.
+const PROLOGUE = ["Almaty, today. A strange grey mist is creeping down from the mountains.",
+  "It is Oblivion. Wherever it passes, people forget: the names of the streets, the faces on the monuments, the stories of their grandparents.",
+  "But the heroes of the past have not given up. Their memories still wait in the places they loved.",
+  "Find them, help them, and bring back the memory of the city. Start on the Arbat, where the poet Abai is waiting."];
 const STAGES = [
-  {npc: 'abai',
+  {npc: 'abai', title: 'Chapter I · The Poet\'s Words',
    talk: ["Greetings, traveller! I am Abai Kunanbaiuly, a poet and thinker of the Kazakh steppe. I lived from 1845 to 1904.",
           "I wrote the 'Book of Words', short reflections on knowledge, hard work and honesty. I also translated Pushkin and Krylov into Kazakh.",
           "You are standing on Zhibek Zholy, which means 'Silk Road'. Locals call this walking street the Almaty Arbat.",
           "Alas, the wind has carried away three pages of my writing. Will you find them and bring them back?"],
    task: {label: "Find Abai's lost pages", items: [['page', 'arbat', 70, 10, 'a page'], ['page', 'arbat', -60, 40, 'a page'], ['page', 'arbat', 20, -80, 'a page']]},
-   done: ["You found them all! Thank you, my friend. Learning is a road that never ends.",
+   game: {type: 'aitys',
+          intro: ["You found my pages! But listen... the cold wind is back. Oblivion has sent the Shadow Akyn to challenge me.",
+                  "An aitys is a contest of poets. Two akyns answer each other in verse, and the crowd chooses the winner.",
+                  "My voice is weak today. Answer him for me, with rhyme and with wisdom!"],
+          win: ["The crowd is with you! The Shadow Akyn melts into the mist."],
+          lose: ["The crowd is not convinced yet. Take a breath and try again!"]},
+   done: ["Words are stronger than forgetting, my friend. Learning is a road that never ends.",
           "Now go east to the green park with the colourful wooden cathedral. A brave commander, Bauyrzhan Momyshuly, is waiting for you there."]},
-  {npc: 'momysh',
+  {npc: 'momysh', title: 'Chapter II · The Soldier\'s Oath',
    talk: ["Hello, soldier! I am Bauyrzhan Momyshuly, an officer of the Panfilov Division.",
           "This park is named after the 28 Panfilov Guardsmen. In 1941 our division was formed right here, in Alma-Ata, and sent to defend Moscow.",
           "The cathedral behind me is the Ascension Cathedral. It is built of wood and survived the great earthquake of 1911.",
@@ -28,26 +39,58 @@ const STAGES = [
           ["What is the Ascension Cathedral built from?", ['Stone', 'Brick', 'Wood'], 2]],
    done: ["Excellent! You remember well.",
           "Now head south-west to Republic Square, where the tall Independence Monument stands. Abylai Khan has a task for you."]},
-  {npc: 'abylai',
+  {npc: 'abylai', title: 'Chapter III · The Khan\'s Sabre',
    talk: ["Welcome! I am Abylai Khan. I lived from 1711 to 1781, and in 1771 I was proclaimed khan of the Kazakhs.",
           "Look up! This is the Independence Monument. It was built after Kazakhstan became independent in 1991.",
           "At its top stands the Golden Man: the gold-covered outfit of a Saka warrior, found in the Issyk burial mound near Almaty in 1969.",
           "Three golden pieces have been scattered around the city: a helmet, a belt and a breastplate. Bring them to me!"],
    task: {label: 'Collect the golden pieces', items: [['gold', 'monument', -110, -60, 'the golden helmet'], ['gold', 'monument', 120, -30, 'the golden belt'], ['gold', 'monument', 0, 140, 'the golden breastplate']]},
-   done: ["The golden treasure is complete! Thank you, brave one.",
-          "Your next stop is Kok-Tobe, the hill with the TV tower to the south-east. Climb to the top: Shokan Valikhanov is waiting."]},
-  {npc: 'shokan',
+   game: {type: 'battle',
+          intro: ["The golden treasure is complete! But look: shadows on the horizon!",
+                  "In my youth, Dzungar armies raided the Kazakh lands. The legends say I defeated their champion Sharysh in single combat, and the people followed me.",
+                  "Now Oblivion has raised shadow riders from those old wars. Take my horse and my sabre, and drive them away!"],
+          win: ["The shadows are gone! You ride like a true batyr."],
+          lose: ["The shadows pushed you back. Catch your breath, batyr, and ride again!"]},
+   done: ["Your next stop is Kok-Tobe, the hill with the TV tower to the south-east.",
+          "Take the cable car from the city up to the top. Shokan Valikhanov is waiting for you there."]},
+  {npc: 'shokan', title: 'Chapter IV · The Explorer\'s Road',
    talk: ["Ah, a fellow traveller! I am Shokan Valikhanov, a scholar and explorer. I lived from 1835 to 1865.",
           "The city below was founded in 1854 as the fort of Verny. In 1858 I set off from here on a secret journey to Kashgar, dressed as a merchant.",
           "But I have lost my map and my compass! One is somewhere on the western avenue, the other on the eastern one. Please bring them back."],
    task: {label: 'Find the map and the compass', items: [['map', 'monument', -260, 0, 'the map'], ['compass', 'monument', 300, -40, 'the compass']]},
    done: ["Wonderful! Now I can travel again.",
-          "Your last stop is high in the mountains: the Medeu ice rink. Follow the road south and climb up!"]},
-  {npc: 'aruzhan',
+          "Your last stop is high in the mountains: the Medeu ice rink. Bus number 12 goes there from the stop south of Republic Square."]},
+  {npc: 'aruzhan', title: 'Chapter V · The Ice of Medeu',
    talk: ["Welcome to Medeu! I'm Aruzhan, and I skate here every day.",
           "This rink lies about 1,700 metres above sea level, in the mountains above Almaty.",
-          "You met Abai, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov. Now you know Almaty's story. Well done, explorer!"]}
+          "But Oblivion is here too. It has frozen the gates of memory on the ice. Skate through all of them before time runs out!"],
+   game: {type: 'race',
+          intro: ["Follow the golden gate, one after another. Ready? Go!"],
+          win: ["Amazing skating! The ice is shining again.", "Now the last test. Oblivion will ask you what you remember. Show it!"],
+          lose: ["Too slow! The gates froze again. Let's try once more!"]},
+   quiz: [["What did Abai write, full of reflections on knowledge and honesty?", ["The 'Book of Words'", 'A war diary', 'A city map'], 0],
+          ["In which year did Kazakhstan become independent?", ['1971', '1991', '2001'], 1],
+          ["Where did Shokan Valikhanov travel in secret, dressed as a merchant?", ['Moscow', 'Istanbul', 'Kashgar'], 2]],
+   done: ["The mist is lifting! You met Abai, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov, and now the whole city remembers.",
+          "Memory lives as long as someone tells the stories. Well done, explorer!"]}
 ];
+// The aitys: [the Shadow Akyn's verse, the winning answer, two weaker answers]
+const AITYS = [
+  ["Your city sleeps, its heroes turned to dust.\nForget their names, as all the young ones must!",
+   "Not while we read the words the poets wrote:\ntheir names still ring in every student's note!",
+   "You may be right, the past is gone for good.\nI'd rather sleep, as any sleeper should.",
+   "No, we remember our heroes very well, and we study them at school."],
+  ["What use are books? A phone knows every fact.\nWhy learn at all, when screens can think and act?",
+   "A screen can store, but only minds can grow:\nAbai taught us to question what we know!",
+   "You're right, my phone is smarter than my head.\nI'll let it think for me, and stay in bed.",
+   "Books are important, because they teach us to think deeply about life."],
+  ["The mountains, steppe and stories fade to grey.\nWho'll keep them when the elders pass away?",
+   "We will! We'll tell them on each street and square:\nthe city's memory is ours to share!",
+   "The elders keep them, that is not my task.\nSo don't ask me, whatever you may ask.",
+   "Young people will keep the stories alive by visiting museums."]
+];
+const NARRATOR = 'Narrator', SHADOW_NAME = 'Shadow Akyn';
+const VOICES = {narrator: 'onwK4e9ZLuTAKqWW03F9', shadow: 'N2lVS1w4EtoT3dr4eOWO'}; // ElevenLabs voices for the narrator and the Shadow Akyn
 const IDLE = {past: 'Thank you again, friend! Good luck on your journey.', future: 'Not yet, traveller. Someone else is waiting for you first. Follow the golden arrow!'};
 const quizLine = (i, n, q) => `Question ${i + 1} of ${n}: ${q}`;
 // Voice files are named audio/<npc>-<hash of line>.mp3; tools/voice.js generates them from the lists above.
@@ -222,12 +265,36 @@ for (const [x, z, y] of [[LX, LZ, lowY], [TOP[0], TOP[1], topY]]) { box(10, 6, 8
 const cable = new T.Vector3(TOP[0] - LX, topY - lowY, TOP[1] - LZ);
 const wire = mesh(new T.CylinderGeometry(0.08, 0.08, cable.length(), 4), 0x333333, (LX + TOP[0]) / 2, (lowY + topY) / 2 + 9, (LZ + TOP[1]) / 2, scene, false);
 wire.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), cable.clone().normalize());
-const cabin = box(2.4, 2.2, 2.4, 0xd8342c, 0, 0, 0);
+const cabin = box(3, 2.8, 3, 0xd8342c, 0, 0, 0); box(3.06, 1.1, 3.06, 0x22313f, 0, 0.4, 0, cabin);
 
 // bus stops for the ride to Medeu
 const BUS = onRoad(MX, MB[3] - 150);
 const stop = (x, z) => { box(5, 0.3, 2, 0x2d5f73, x, 2.6, z); for (const s of [-1, 1]) box(0.2, 2.6, 0.2, 0x333333, x + s * 2.3, 1.3, z); box(1.6, 1, 0.1, 0xfec50c, x, 3.3, z); };
 stop(BUS[0] + 6, BUS[1]); stop(MED.x - 8, MED.z - 90);
+// the mountain road for bus 12, from the city stop up to Medeu
+const ROUTE = [];
+for (let i = 0; i <= 80; i++) {
+  const u = i / 80, ax = BUS[0] + 6, az = BUS[1] + 10, bx = MED.x - 8, bz = MED.z - 100;
+  ROUTE.push([ax + (bx - ax) * u + Math.sin(u * Math.PI * 2) * 80, az + (bz - az) * u]);
+}
+const routeAt = u => {
+  const f = Math.min(Math.max(u, 0), 1) * (ROUTE.length - 1), i = Math.min(Math.floor(f), ROUTE.length - 2), a = ROUTE[i], b = ROUTE[i + 1], k = f - i;
+  return {x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, dx: b[0] - a[0], dz: b[1] - a[1]};
+};
+{
+  const q = [];
+  for (let i = 0; i + 1 < ROUTE.length; i++) {
+    const [ax, az] = ROUTE[i], [bx, bz] = ROUTE[i + 1], L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L * 4, nz = (bx - ax) / L * 4;
+    q.push(ax + nx, 0.05, az + nz, ax - nx, 0.05, az - nz, bx - nx, 0.05, bz - nz, ax + nx, 0.05, az + nz, bx - nx, 0.05, bz - nz, bx + nx, 0.05, bz + nz);
+    if (i % 2 === 0) for (const sd of [-1, 1]) trees.push([ax + nx * sd * (3 + rnd() * 5), az + nz * sd * (3 + rnd() * 5)]);
+  }
+  mesh(geo(q), new T.MeshLambertMaterial({color: 0x56585f, side: T.DoubleSide}), 0, 0, 0).castShadow = false;
+}
+const bus = new T.Group(); scene.add(bus);
+box(3, 2.6, 10, 0xf2c230, 0, 1.9, 0, bus); box(3.06, 0.9, 8.6, 0x22313f, 0, 2.5, -0.3, bus); box(3.08, 0.3, 10.04, 0x1f6fb2, 0, 1.2, 0, bus);
+for (const [x, z] of [[-1.45, -3.3], [1.45, -3.3], [-1.45, 3.3], [1.45, 3.3]]) mesh(new T.CylinderGeometry(0.6, 0.6, 0.4, 14).rotateZ(Math.PI / 2), 0x111111, x, 0.6, z, bus);
+const parkBus = u => { const r = routeAt(u); bus.position.set(r.x, 0, r.z); bus.rotation.y = Math.atan2(r.dx, r.dz) + (u ? Math.PI : 0); };
+parkBus(0);
 
 // Medeu ice rink among mountains
 box(44, 0.3, 26, 0xe4f6ff, MED.x, 0.15, MED.z);
@@ -235,10 +302,10 @@ box(44, 6, 5, 0x9aa8b8, MED.x, 3, MED.z + 17); block(MED.x, MED.z + 17, 22, 2.5)
 for (const s of [-1, 1]) { box(5, 5, 26, 0x9aa8b8, MED.x + s * 25, 2.5, MED.z); block(MED.x + s * 25, MED.z, 2.5, 13); }
 const rock = new T.MeshLambertMaterial({color: 0x7b8b9b}), snow = new T.MeshLambertMaterial({color: 0xffffff});
 const peak = (x, z, h, r, m1 = rock, m2 = snow) => { mesh(new T.ConeGeometry(r, h, 8), m1, x, h / 2, z, scene, false); mesh(new T.ConeGeometry(r * 0.34, h * 0.32, 8), m2, x, h - h * 0.16 + 0.3, z, scene, false); };
-for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; peak(MED.x + Math.cos(a) * (300 + rnd() * 120), MED.z + Math.sin(a) * (300 + rnd() * 120), 150 + rnd() * 160, 120 + rnd() * 60); }
+for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; if (Math.sin(a) < -0.8) continue; peak(MED.x + Math.cos(a) * (300 + rnd() * 120), MED.z + Math.sin(a) * (300 + rnd() * 120), 150 + rnd() * 160, 120 + rnd() * 60); }
 // the Trans-Ili Alatau range south of the city, seen from everywhere
 const far1 = new T.MeshLambertMaterial({color: 0x9aaec2, fog: false}), far2 = new T.MeshLambertMaterial({color: 0xf4f8fb, fog: false});
-for (let i = 0; i < 16; i++) peak(MB[0] - 1500 + i * (MB[1] - MB[0] + 3000) / 15 + rnd() * 100, MB[3] + 1200 + rnd() * 300, 450 + rnd() * 400, 420 + rnd() * 200, far1, far2);
+for (let i = 0; i < 16; i++) { const x = MB[0] - 1500 + i * (MB[1] - MB[0] + 3000) / 15 + rnd() * 100; if (Math.abs(x - MED.x) > 650) peak(x, MB[3] + 1200 + rnd() * 300, 450 + rnd() * 400, 420 + rnd() * 200, far1, far2); }
 
 // trees as two instanced meshes
 const tr = new T.InstancedMesh(new T.CylinderGeometry(0.25, 0.3, 2.4, 6), M(0x7a5230), trees.length), cr = new T.InstancedMesh(new T.ConeGeometry(1.8, 4.5, 7), M(0x3f8f4a), trees.length);
@@ -331,6 +398,34 @@ for (const [id, n] of Object.entries(NPC)) {
   n.g.rotation.y = Math.PI; n.tag = label(n.name, n.g); n.id = id;
 }
 const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
+const sabre = box(0.08, 0.12, 1.6, 0xd6dde4, 0, -1.2, 0.8, player.userData.arms[1]); sabre.visible = false;
+
+// horses: the khan's horse for the player, and shadow horses for the raiders
+function horse(c) {
+  const g = new T.Group();
+  box(1.3, 1.3, 3, c, 0, 2.4, 0, g);
+  box(0.8, 1.6, 0.9, c, 0, 3.3, 1.5, g).rotation.x = 0.5;
+  box(0.7, 0.7, 1.4, c, 0, 3.95, 2.15, g);
+  box(0.16, 1.3, 0.6, 0x1a1a1a, 0, 3.6, 1.2, g).rotation.x = 0.5;
+  box(0.25, 1.3, 0.25, 0x1a1a1a, 0, 2.2, -1.7, g).rotation.x = -0.4;
+  const legs = [[-0.45, 1.1], [0.45, -1.1], [0.45, 1.1], [-0.45, -1.1]].map(([x, z]) => {
+    const l = new T.Group(); l.position.set(x, 1.9, z); g.add(l); box(0.3, 1.9, 0.3, c, 0, -0.95, 0, l); box(0.34, 0.2, 0.36, 0x1a1a1a, 0, -1.85, 0, l); return l;
+  });
+  g.userData.legs = legs; g.scale.setScalar(0.6); scene.add(g); return g;
+}
+const gallop = (h, run, t) => h.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 12 + (i > 1 ? 1.6 : 0)) * 0.7 * run);
+const RIDE_Y = 0.96; // seat height on a horse, in world units
+const seat = (p, on) => p.userData.legs.forEach((l, i) => { l.rotation.z = on ? (i ? 0.7 : -0.7) : 0; l.rotation.x = 0; });
+const myHorse = horse(0x8a5a32); myHorse.visible = false;
+// Oblivion's creatures are glowing purple shadows
+const shadowMat = new T.MeshLambertMaterial({color: 0x2b2340, emissive: 0x2a1650});
+const shade = g => { g.traverse(m => { if (m.isMesh) m.material = shadowMat; }); return g; };
+function rider() {
+  const g = new T.Group(), h = horse(0), p = person({coat: 0, pants: 0, boots: 0, hair: 0, hat: 'khan', extra: 'sword'});
+  g.add(h, p); p.position.y = RIDE_Y; seat(p, true); g.userData.h = h; scene.add(shade(g)); return g;
+}
+const SH = {g: shade(person({coat: 0, robe: 1, trim: 0, pants: 0, boots: 0, hair: 0, beard: 0, hat: 'skullcap', extra: 'book'}))}; // the Shadow Akyn
+SH.g.visible = false;
 
 const marker = mesh(new T.OctahedronGeometry(0.7), 0xfec50c, 0, 0, 0, scene, false);
 const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 120, 12, 1, true), new T.MeshBasicMaterial({color: 0xfec50c, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide}));
@@ -372,11 +467,13 @@ function valid(s) {
 }
 
 function objective() {
+  mist();
   const st = STAGES[S.stage], n = NPC[st.npc];
   $('objT').textContent = S.phase === 'task' ? `${st.task.label} (${S.got.length}/${st.task.items.length})`
     : S.phase === 'return' ? `Return to ${n.name}` : `Find ${n.name} ${n.where}`;
 }
 function target() {
+  if (mg && mg.gate) return mg.gate();
   const st = STAGES[S.stage];
   if (S.phase === 'task' && items.length) {
     let best = items[0];
@@ -386,20 +483,22 @@ function target() {
   return NPC[st.npc];
 }
 // Rides between the city, Kok-Tobe and Medeu; `guide` picks the ride when the goal is in another area.
+const cableAt = u => ({x: LX + (TOP[0] - LX) * u, y: lowY + (topY - lowY) * u + 7.5, z: LZ + (TOP[1] - LZ) * u});
 const TRAVEL = [
-  {zone: 'city', to: 'koktobe', x: LX, z: LZ + 6, dest: [TOP[0] + 12, TOP[1] + 10], from: TOP, name: 'ride the cable car up to Kok-Tobe', ride: 'Riding the cable car…'},
-  {zone: 'koktobe', to: 'city', x: TOP[0], z: TOP[1] + 6, dest: onRoad(LX, LZ + 16), from: [LX, LZ], name: 'ride the cable car down to the city', ride: 'Riding the cable car…'},
-  {zone: 'city', to: 'medeu', x: BUS[0] + 6, z: BUS[1] + 2.5, dest: [MED.x - 8, MED.z - 80], from: [MED.x - 8, MED.z - 90], name: 'take the bus to Medeu', ride: 'The bus climbs into the mountains…'},
-  {zone: 'medeu', to: 'city', x: MED.x - 8, z: MED.z - 87.5, dest: [BUS[0] + 6, BUS[1] + 8], from: [BUS[0] + 6, BUS[1]], name: 'take the bus back to the city', ride: 'Back to the city…'}
+  {zone: 'city', to: 'koktobe', x: LX, z: LZ + 6, dest: [TOP[0] + 12, TOP[1] + 10], from: TOP, name: 'ride the cable car up to Kok-Tobe', ride: 'Riding the cable car… (Space to skip)', cable: u => cableAt(u), dur: 10},
+  {zone: 'koktobe', to: 'city', x: TOP[0], z: TOP[1] + 6, dest: onRoad(LX, LZ + 16), from: [LX, LZ], name: 'ride the cable car down to the city', ride: 'Riding the cable car… (Space to skip)', cable: u => cableAt(1 - u), dur: 10},
+  {zone: 'city', to: 'medeu', x: BUS[0] + 6, z: BUS[1] + 2.5, dest: [MED.x - 8, MED.z - 80], from: [MED.x - 8, MED.z - 90], name: 'tap your Onay card and take bus 12 to Medeu', ride: 'Bus 12 climbs into the mountains… (Space to skip)', bus: u => u, dur: 14},
+  {zone: 'medeu', to: 'city', x: MED.x - 8, z: MED.z - 87.5, dest: [BUS[0] + 6, BUS[1] - 3], from: [BUS[0] + 6, BUS[1]], name: 'take bus 12 back to the city', ride: 'Back to the city… (Space to skip)', bus: u => 1 - u, dur: 14}
 ];
 function guide() {
   const tg = target(), pz = zoneOf(S.x, S.z), tz = zoneOf(tg.x, tg.z);
   return pz === tz ? tg : TRAVEL.find(t => t.zone === pz && t.to === tz) || TRAVEL.find(t => t.zone === pz && t.to === 'city');
 }
-let riding = false;
-function travel(tp) {
-  riding = true; toast(tp.ride); $('fade').style.opacity = 1;
-  setTimeout(() => { [S.x, S.z] = tp.dest; S.yaw = Math.atan2(S.x - tp.from[0], S.z - tp.from[1]); save(); $('fade').style.opacity = 0; riding = false; }, 900);
+let riding = null; // {tp, u}: a cable car or bus ride in progress
+function travel(tp) { riding = {tp, u: 0}; toast(tp.ride); sfx('pick'); if (tp.bus) player.visible = false; }
+function arrive() {
+  const tp = riding.tp; riding = null; player.visible = true;
+  [S.x, S.z] = tp.dest; S.yaw = Math.atan2(S.x - tp.from[0], S.z - tp.from[1]); save();
 }
 let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, 2200); }
@@ -410,7 +509,7 @@ const voice = new Audio();
 function speak(text) { voice.pause(); if (muted || !speaker) return; voice.src = `audio/${speaker}-${hash(text)}.mp3`; voice.play().catch(() => {}); }
 function showLine() { $('dlg').hidden = false; $('ch').innerHTML = ''; $('nx').hidden = false; $('txt').textContent = dlg.lines[dlg.i]; speak(dlg.lines[dlg.i]); $('nx').focus(); }
 function say(name, lines, then) { dlg = {lines, i: 0, then}; $('who').textContent = name; showLine(); }
-function closeDlg() { voice.pause(); dlg = null; $('dlg').hidden = true; canvas.focus(); }
+function closeDlg() { voice.pause(); dlg = null; $('dlg').hidden = true; $('tbar').hidden = true; canvas.focus(); }
 function advance() {
   if (!dlg || dlg.q) return;
   if (++dlg.i < dlg.lines.length) return showLine();
@@ -420,7 +519,7 @@ function ask(name, q, opts, a, then) {
   dlg = {q: true}; $('who').textContent = name; $('txt').textContent = q; speak(q); $('nx').hidden = true; $('dlg').hidden = false;
   $('ch').innerHTML = opts.map((o, k) => `<button data-k="${k}">${k + 1}. ${o}</button>`).join('');
   $('ch').querySelectorAll('button').forEach(b => b.onclick = () => {
-    if (+b.dataset.k === a) { toast('Correct!'); closeDlg(); then(); }
+    if (+b.dataset.k === a) { toast('Correct!'); sfx('pick'); closeDlg(); then(); }
     else { b.disabled = true; $('txt').textContent = q + ' Not quite, try again!'; }
   });
   $('ch').querySelector('button').focus();
@@ -430,7 +529,16 @@ function quiz(name, qs, i, then) {
   const [q, o, a] = qs[i];
   ask(name, quizLine(i, qs.length, q), o, a, () => quiz(name, qs, i + 1, then));
 }
-function nextStage() { S.stage++; S.phase = 'meet'; S.got = []; objective(); save(); }
+function card(title) { const c = $('card'); c.textContent = title; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); sfx('chapter'); }
+function nextStage() { S.stage++; S.phase = 'meet'; S.got = []; objective(); save(); card(STAGES[S.stage].title); }
+// after the task: the mini-game, then the quiz, then the hero's farewell
+function rest(st) {
+  const n = NPC[st.npc], end = () => { speaker = st.npc; say(n.name, st.done, S.stage === STAGES.length - 1 ? finish : nextStage); };
+  const q = () => st.quiz ? quiz(n.name, st.quiz, 0, end) : end();
+  if (!st.game) return q();
+  const g = st.game, run = () => GAMES[g.type](ok => { mg = null; speaker = st.npc; say(n.name, ok ? g.win : g.lose, ok ? q : run); });
+  say(n.name, g.intro, run);
+}
 function talk(id) {
   const st = STAGES[S.stage], n = NPC[id];
   S.yaw = Math.atan2(n.x - S.x, n.z - S.z); // face the person you talk to
@@ -440,18 +548,165 @@ function talk(id) {
     return say(n.name, [idx < S.stage ? IDLE.past : IDLE.future]);
   }
   if (S.phase === 'meet') say(n.name, st.talk, () => {
-    if (st.quiz) quiz(n.name, st.quiz, 0, () => say(n.name, st.done, nextStage));
-    else if (st.task) { S.phase = 'task'; S.got = []; spawn(); objective(); save(); toast(st.task.label + '!'); }
-    else finish();
+    if (st.task) { S.phase = 'task'; S.got = []; spawn(); objective(); save(); toast(st.task.label + '!'); }
+    else rest(st);
   });
   else if (S.phase === 'task') say(n.name, [`Keep looking! You have found ${S.got.length} of ${st.task.items.length}.`]);
-  else say(n.name, st.done, nextStage);
+  else rest(st);
 }
 function finish() {
   const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
-  $('endT').textContent = `You walked across Almaty in ${min} min and met Abai Kunanbaiuly, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov. Thank you for exploring the history of Kazakhstan!`;
-  $('end').hidden = false; playing = false;
+  $('endT').textContent = `In ${min} min you crossed Almaty, from the Arbat to Medeu. You met Abai Kunanbaiuly, Bauyrzhan Momyshuly, Abylai Khan and Shokan Valikhanov, won an aitys, rode with the khan and beat Oblivion. The city remembers, thanks to you!`;
+  $('end').hidden = false; playing = false; mist(true); sfx('cheer');
   try { localStorage.removeItem(KEY); } catch (e) {}
+}
+
+// ---------- Mini-games ----------
+let mg = null; // the running mini-game; mg.win() finishes it at once (used by the self-check)
+const GAMES = {
+  aitys(done) {
+    const a = NPC.abai; let r = 0, score = 0;
+    SH.x = 2 * a.x - S.x; SH.z = 2 * a.z - S.z; SH.g.position.set(SH.x, height(SH.x, SH.z), SH.z); SH.g.visible = true;
+    SH.g.rotation.y = Math.atan2(S.x - SH.x, S.z - SH.z);
+    $('crowd').hidden = false; $('crowdV').style.width = '50%';
+    const round = () => {
+      if (r === AITYS.length) { SH.g.visible = false; $('crowd').hidden = true; closeDlg(); return done(score >= 2); }
+      const [verse, good, ...bad] = AITYS[r], opts = [good, ...bad].sort(() => Math.random() - 0.5);
+      const pick = k => {
+        if (!mg) return;
+        mg = null; r++; const ok = opts[k] === good; score += ok;
+        $('who').textContent = 'You'; $('txt').textContent = k < 0 ? '…' : opts[k]; $('ch').innerHTML = ''; $('tbar').hidden = true;
+        $('crowdV').style.width = (50 + (score - (r - score)) * 16) + '%';
+        toast(ok ? 'The crowd cheers!' : k < 0 ? 'Too slow! The crowd is silent…' : 'The crowd is not impressed…'); sfx(ok ? 'cheer' : 'boo');
+        setTimeout(round, 2600);
+      };
+      speaker = 'shadow'; mg = {type: 'aitys', left: 20, pick, win: () => pick(opts.indexOf(good))};
+      dlg = {q: true}; $('who').textContent = SHADOW_NAME; $('txt').textContent = verse; speak(verse);
+      $('nx').hidden = true; $('dlg').hidden = false; $('tbar').hidden = false;
+      $('ch').innerHTML = opts.map((o, k) => `<button data-k="${k}">${k + 1}. ${o.replace('\n', ' / ')}</button>`).join('');
+      $('ch').querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));
+      $('ch').querySelector('button').focus();
+    };
+    round();
+  },
+  battle(done) {
+    const total = 8, foes = [];
+    for (let i = 0; i < total; i++) {
+      const a = i / total * 6.283, r = 45 + Math.random() * 20;
+      foes.push({x: S.x + Math.cos(a) * r, z: S.z + Math.sin(a) * r, hp: 2, wait: i < 4 ? 0 : 5 + (i - 4) * 2.5, kb: 0, dead: 0, g: rider()});
+    }
+    let hp = 5, cd = 0, down = 0, over = false;
+    const hud = () => $('objT').textContent = `Drive away the shadow riders (${down}/${total}) ${'❤'.repeat(hp)}${'♡'.repeat(5 - hp)}`;
+    const end = ok => { over = true; foes.forEach(f => scene.remove(f.g)); mount(false); objective(); done(ok); };
+    mount(true); hud(); toast('Press Space to swing the sabre!');
+    mg = {type: 'battle', swing: 0, win: () => end(true),
+      attack() {
+        if (this.swing > 0) return;
+        this.swing = 0.45; sfx('swing');
+        // turn to the nearest rider in reach, so the swing lands where the player means it
+        let best = null, bd = 6;
+        for (const f of foes) { const d = Math.hypot(f.x - S.x, f.z - S.z); if (!f.dead && f.wait <= 0 && d < bd) { best = f; bd = d; } }
+        if (best) player.rotation.y = Math.atan2(best.x - S.x, best.z - S.z);
+        const fx = Math.sin(player.rotation.y), fz = Math.cos(player.rotation.y);
+        for (const f of foes) {
+          const dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz);
+          if (f.dead || f.wait > 0 || d > 6 || (dx * fx + dz * fz) / d < 0.2) continue;
+          f.hp--; f.kb = 0.35; sfx('hit');
+          if (f.hp <= 0) { f.dead = 0.01; down++; hud(); if (down === total) setTimeout(() => !over && end(true), 900); }
+        }
+      },
+      update(dt, t) {
+        cd -= dt; this.swing -= dt;
+        player.userData.arms[1].rotation.x = this.swing > 0 ? -2.6 + (0.45 - this.swing) * 6 : -0.6;
+        for (const f of foes) {
+          if (over) return;
+          if (f.dead) { f.dead += dt; f.g.position.y -= dt * 3; f.g.scale.setScalar(Math.max(0, 1 - f.dead)); continue; }
+          if (f.wait > 0) { f.wait -= dt; f.g.visible = false; continue; }
+          f.g.visible = true;
+          const dx = S.x - f.x, dz = S.z - f.z, d = Math.hypot(dx, dz) || 1;
+          if (f.kb > 0) { f.kb -= dt; f.x -= dx / d * dt * 30; f.z -= dz / d * dt * 30; }
+          else if (d > 2) { f.x += dx / d * dt * 11; f.z += dz / d * dt * 11; }
+          f.g.position.set(f.x, height(f.x, f.z), f.z); f.g.rotation.y = Math.atan2(dx, dz); gallop(f.g.userData.h, 1, t);
+          if (d < 2.6 && cd <= 0 && f.kb <= 0) {
+            cd = 1.2; hp--; hud(); sfx('hurt'); $('hurt').classList.remove('show'); void $('hurt').offsetWidth; $('hurt').classList.add('show');
+            const x = S.x + dx / d * 4, z = S.z + dz / d * 4; if (!blocked(x, z)) { S.x = x; S.z = z; }
+            if (hp <= 0) return end(false);
+          }
+        }
+      }};
+  },
+  race(done) {
+    const N = 10, gates = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i + 1) / N * 6.283, x = MED.x + Math.sin(a) * 16, z = MED.z - Math.cos(a) * 9;
+      const m = mesh(new T.TorusGeometry(2.2, 0.25, 8, 24), new T.MeshBasicMaterial({color: 0xffffff}), x, 2.2, z, scene, false);
+      m.rotation.y = Math.atan2(Math.cos(a) * 16, Math.sin(a) * 9); gates.push({x, z, m});
+    }
+    let i = 0, left = 30;
+    const end = ok => { gates.forEach(g => scene.remove(g.m)); objective(); done(ok); };
+    const lit = () => gates[i].m.material.color.set(0xfec50c);
+    lit(); toast('Skate through the golden gates!');
+    mg = {type: 'race', win: () => end(true), gate: () => gates[i],
+      update(dt, t) {
+        left -= dt; $('objT').textContent = `Skate through the gates (${i}/${N}) · ${Math.ceil(left)} s`;
+        for (const g of gates) g.m.rotation.z = Math.sin(t * 2) * 0.1;
+        if (Math.hypot(gates[i].x - S.x, gates[i].z - S.z) < 2.6) { sfx('pick'); gates[i].m.visible = false; if (++i === N) return end(true); lit(); }
+        if (left <= 0) end(false);
+      }};
+  }
+};
+function mount(on) {
+  myHorse.visible = sabre.visible = on; seat(player, on);
+  if (!on) player.userData.arms[1].rotation.x = 0;
+}
+
+// ---------- Sound: a plucked dombra tune and effects, made in the browser ----------
+let ac = null, music, fx;
+function audioInit() {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  music = ac.createGain(); fx = ac.createGain(); music.connect(ac.destination); fx.connect(ac.destination); setMute();
+}
+const setMute = () => { if (ac) { music.gain.value = muted ? 0 : 0.14; fx.gain.value = muted ? 0 : 0.4; } };
+const bufs = {};
+function pluckBuf(f) { // Karplus-Strong string
+  if (bufs[f]) return bufs[f];
+  const sr = ac.sampleRate, n = Math.round(sr / f), len = sr * 1.5, b = ac.createBuffer(1, len, sr), d = b.getChannelData(0), ring = new Float32Array(n);
+  for (let i = 0; i < n; i++) ring[i] = Math.random() * 2 - 1;
+  for (let i = 0; i < len; i++) { const j = i % n; d[i] = ring[j]; ring[j] = (ring[j] + ring[(j + 1) % n]) * 0.497; }
+  return bufs[f] = b;
+}
+function play(buf, when, vol, out, rate = 1) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(out); s.start(when); return g; }
+const noise = () => bufs.noise || (bufs.noise = (() => { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
+function sfx(k) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (k === 'pick') { play(pluckBuf(880), t, 0.6, fx); play(pluckBuf(1318.5), t + 0.09, 0.6, fx); }
+  if (k === 'chapter') [293.7, 392, 440, 587.3].forEach((f, i) => play(pluckBuf(f), t + i * 0.14, 0.7, fx));
+  if (k === 'swing') play(noise(), t, 0.25, fx, 2.5).gain.linearRampToValueAtTime(0, t + 0.18);
+  if (k === 'hit' || k === 'hurt') { const g = play(noise(), t, 0.7, fx, k === 'hit' ? 0.4 : 0.25); g.gain.linearRampToValueAtTime(0, t + 0.25); play(pluckBuf(k === 'hit' ? 110 : 73.4), t, 0.9, fx); }
+  if (k === 'cheer' || k === 'boo') { const g = play(noise(), t, 0, fx, k === 'cheer' ? 0.9 : 0.2); g.gain.linearRampToValueAtTime(k === 'cheer' ? 0.35 : 0.2, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 1.2); }
+}
+// the tune: a bass string and a melody in 6/8, faster in battle
+const MEL = [0, 2, 3, 2, 1, 0, 2, 3, 4, 3, 2, 1, 4, 5, 4, 3, 2, 3, 2, 1, 0, 1, 2, 0, 3, 4, 5, 4, 3, 2, 1, 2, 3, 2, 1, 0];
+const NOTES = [293.7, 349.2, 392, 440, 523.3, 587.3];
+let beat = 0, nextT = 0;
+function tune() {
+  if (!ac || !playing) return;
+  if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
+  while (nextT < ac.currentTime + 0.3) {
+    const step = beat % 6;
+    if (step === 0 || step === 3) play(pluckBuf(step ? 110 : 146.8), nextT, 0.55, music);
+    if (step !== 1 && step !== 4) play(pluckBuf(NOTES[MEL[beat % MEL.length]]), nextT, step % 3 ? 0.3 : 0.45, music);
+    nextT += mg && mg.type === 'battle' ? 0.12 : 0.2; beat++;
+  }
+}
+// Oblivion's grey mist, thinner with every chapter
+const SKY = new T.Color(0xa9d6ee), MIST = new T.Color(0x9b9ea6);
+function mist(clear) {
+  const f = clear ? 0 : Math.max(0, 1 - S.stage / STAGES.length) * 0.85;
+  scene.background.copy(SKY).lerp(MIST, f); scene.fog.color.copy(scene.background);
+  scene.fog.near = 250 - 170 * f; scene.fog.far = 1200 - 750 * f;
 }
 
 // ---------- Input ----------
@@ -461,12 +716,15 @@ addEventListener('keydown', e => {
   if (!playing) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (dlg) {
+    if (e.code === 'KeyM') { muted = !muted; setMute(); voice.pause(); return toast(muted ? 'Sound off' : 'Sound on'); }
     if (dlg.q && /^Digit[1-3]$/.test(e.code)) $('ch').querySelectorAll('button')[+e.code[5] - 1]?.click();
     else if (!dlg.q && ['Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat) { e.preventDefault(); advance(); }
     return;
   }
-  if (e.code === 'KeyE' && near) return near.tp ? travel(near.tp) : talk(near.id);
-  if (e.code === 'KeyM') { muted = !muted; return toast(muted ? 'Voices off' : 'Voices on'); }
+  if (riding) { if (e.code === 'Space') riding.u = 1; return; }
+  if (e.code === 'Space' && mg && mg.attack) return mg.attack();
+  if (e.code === 'KeyE' && near && !mg) return near.tp ? travel(near.tp) : talk(near.id);
+  if (e.code === 'KeyM') { muted = !muted; setMute(); if (muted) voice.pause(); return toast(muted ? 'Sound off' : 'Sound on'); }
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -487,7 +745,8 @@ function update(dt, t) {
     let mx = fx * f - fz * r, mz = fz * f + fx * r;
     const len = Math.hypot(mx, mz);
     if (len) {
-      const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 28 : 12) * dt / len;
+      const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
+      const sp = (myHorse.visible ? (run ? 34 : 24) : mg && mg.type === 'race' ? 18 : run ? 28 : 12) * dt / len;
       const x = S.x + mx * sp, z = S.z + mz * sp, med = zoneOf(S.x, S.z) === 'medeu';
       const ok = (x, z) => !blocked(x, z) && (med ? Math.hypot(x - MED.x, z - MED.z) < 220 : x > G0 + 40 && x < G1 - 40 && z > H0 + 40 && z < H1 - 40);
       if (ok(x, z)) { S.x = x; S.z = z; } else if (ok(x, S.z)) S.x = x; else if (ok(S.x, z)) S.z = z; // slide along walls
@@ -495,15 +754,30 @@ function update(dt, t) {
     }
     moving = len ? 1 : 0;
   }
-  animate(player, playing && !dlg ? moving : 0, t);
+  if (mg && mg.update) mg.update(dt, t);
+  if (mg && mg.type === 'aitys') { mg.left -= dt; $('tbarV').style.width = Math.max(0, mg.left / 20 * 100) + '%'; if (mg.left <= 0) mg.pick(-1); }
+  if (myHorse.visible) gallop(myHorse, moving, t); else animate(player, playing && !dlg ? moving : 0, t);
   const py = height(S.x, S.z);
-  player.position.set(S.x, py, S.z);
+  player.position.set(S.x, py + (myHorse.visible ? RIDE_Y : 0), S.z);
+  myHorse.position.set(S.x, py, S.z); myHorse.rotation.y = player.rotation.y;
   // pull the camera in when a building stands between it and the player
   let want = 13;
   for (let d = 1; d <= 13; d++) if (solid(S.x - fx * d, S.z - fz * d)) { want = Math.max(d - 1, 2.5); break; }
   camD += (want - camD) * Math.min(1, dt * (want < camD ? 12 : 3));
-  const sp = dlg && NPC[speaker];
-  if (sp) { // conversation shot: both characters from the side
+  const sp = dlg && (NPC[speaker] || (speaker === 'shadow' && SH.g.visible && SH));
+  if (riding) { // ride shot: circle the cable car, or follow the bus
+    const tp = riding.tp; riding.u += dt / tp.dur;
+    if (tp.cable) {
+      const p = tp.cable(Math.min(riding.u, 1)), a = 0.6 + riding.u * 1.8;
+      cabin.position.set(p.x, p.y, p.z); player.position.set(p.x, p.y - 1.35, p.z);
+      camera.position.set(p.x + Math.cos(a) * 16, p.y + 5, p.z + Math.sin(a) * 16); camera.lookAt(p.x, p.y - 2, p.z);
+    } else {
+      const u = tp.bus(Math.min(riding.u, 1)), r = routeAt(u), l = Math.hypot(r.dx, r.dz), s = tp.bus(1) ? 1 : -1, vx = r.dx / l * s, vz = r.dz / l * s;
+      bus.position.set(r.x, 0, r.z); bus.rotation.y = Math.atan2(vx, vz);
+      camera.position.set(r.x - vx * 20 + vz * 6, 10, r.z - vz * 20 - vx * 6); camera.lookAt(r.x + vx * 8, 2, r.z + vz * 8);
+    }
+    if (riding.u >= 1) arrive();
+  } else if (sp) { // conversation shot: both characters from the side
     const vx = sp.x - S.x, vz = sp.z - S.z, l = Math.hypot(vx, vz) || 1, mx = (S.x + sp.x) / 2, mz = (S.z + sp.z) / 2;
     const my = (py + height(sp.x, sp.z)) / 2;
     camera.position.set(mx - vz / l * 6 - vx / l * 1.3, my + 2.3, mz + vx / l * 6 - vz / l * 1.3);
@@ -518,13 +792,14 @@ function update(dt, t) {
   for (const n of Object.values(NPC)) {
     const d = Math.hypot(n.x - S.x, n.z - S.z);
     if (d < 12) n.g.rotation.y = Math.atan2(S.x - n.x, S.z - n.z);
-    animate(n.g, 0, t, dlg && speaker === n.id); n.tag.visible = !dlg;
+    animate(n.g, 0, t, dlg && speaker === n.id); n.tag.visible = !dlg && !mg;
     if (d < 3.5 && (!near || d < near.d)) near = {id: n.id, d};
   }
   for (const tp of TRAVEL) { const d = Math.hypot(tp.x - S.x, tp.z - S.z); if (d < 5 && (!near || d < near.d)) near = {tp, d}; }
-  $('prompt').hidden = !(playing && near && !dlg && !riding);
+  if (SH.g.visible) animate(SH.g, 0, t, speaker === 'shadow' && $('who').textContent === SHADOW_NAME);
+  $('prompt').hidden = !(playing && near && !dlg && !riding && !mg);
   if (near) $('pn').textContent = near.tp ? near.tp.name : 'talk to ' + NPC[near.id].name;
-  const ct = (t * 0.04) % 1; cabin.position.set(LX + (TOP[0] - LX) * ct, lowY + (topY - lowY) * ct + 7.5, LZ + (TOP[1] - LZ) * ct);
+  const ct = (t * 0.04) % 1; if (!(riding && riding.tp.cable)) cabin.position.set(LX + (TOP[0] - LX) * ct, lowY + (topY - lowY) * ct + 7.5, LZ + (TOP[1] - LZ) * ct);
 
   for (const i of items) {
     i.m.rotation.y += dt * 2; i.m.position.y = 1.5 + Math.sin(t * 3) * 0.3;
@@ -538,9 +813,9 @@ function update(dt, t) {
   }
 
   const tg = guide(), ty2 = height(tg.x, tg.z);
-  beam.position.set(tg.x, ty2 + 60, tg.z); beam.visible = !dlg;
+  beam.position.set(tg.x, ty2 + 60, tg.z); beam.visible = !dlg && !(mg && mg.type === 'battle');
   const isNpc = Object.values(NPC).includes(tg);
-  marker.visible = isNpc && !dlg;
+  marker.visible = isNpc && !dlg && !mg;
   if (isNpc) { marker.position.set(tg.x, ty2 + 4 + Math.sin(t * 3) * 0.3, tg.z); marker.rotation.y += dt * 2; }
   const dx = tg.x - S.x, dz = tg.z - S.z;
   $('arrow').style.transform = `rotate(${Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz)}rad)`;
@@ -551,12 +826,17 @@ function update(dt, t) {
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
-  update(dt, now / 1000);
+  update(dt, now / 1000); tune();
   renderer.render(scene, camera);
 }
 
 // ---------- Boot ----------
-function begin(s) { S = s; $('menu').hidden = true; $('end').hidden = true; playing = true; spawn(); objective(); save(); canvas.focus(); }
+function begin(s) {
+  S = s; $('menu').hidden = true; $('end').hidden = true; playing = true; spawn(); objective(); save(); canvas.focus(); audioInit();
+  if (S.intro) return card(STAGES[S.stage].title);
+  S.intro = true; speaker = 'narrator';
+  say(NARRATOR, PROLOGUE, () => card(STAGES[0].title));
+}
 function boot(d) {
   let saved = d && d.S;
   if (!valid(saved)) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { saved = null; }
@@ -570,5 +850,6 @@ function boot(d) {
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid}; // used by the self-check script
+window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid,
+  mg: () => mg && mg.type, win: () => mg && mg.win(), riding: () => !!riding}; // used by the self-check script
 }
