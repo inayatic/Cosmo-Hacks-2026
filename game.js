@@ -3,11 +3,11 @@ const T = THREE, $ = id => document.getElementById(id);
 
 // ---------- Story: edit this part to change characters, tasks and places ----------
 const NPC = {
-  abai:    {name: 'Abai Kunanbaiuly',    voice: 'pqHfZKP75CvOlQylNhV4', x: 10,  z: -80, look: {coat: 0x2f3a56, trim: 0xc9a227, robe: 1, pants: 0x2a2a2a, boots: 0x3a2616, hair: 0x2a2a2a, beard: 0x3a3a3a, hat: 'skullcap', extra: 'book'}, where: 'on the Arbat (Zhibek Zholy street)'},
-  momysh:  {name: 'Bauyrzhan Momyshuly', voice: 'pNInz6obpgDQGcFmaJgB', x: 70,  z: -51, look: {coat: 0x7d7f4e, pants: 0x6b6d42, boots: 0x1a1a1a, hair: 0x1f1a17, belt: 0x4a3020, hat: 'officer', extra: 'officer'}, where: 'in Panfilov Park, by the wooden cathedral'},
-  abylai:  {name: 'Abylai Khan',         voice: 'nPczCjzI2devNBz1zQrb', x: -20, z: 26,  look: {coat: 0x8a1c2b, trim: 0xe6b422, robe: 1, pants: 0x3a2616, boots: 0x2a1a10, hair: 0x1a1a1a, beard: 0x222222, hat: 'khan', extra: 'sword'}, where: 'on Republic Square, by the Independence Monument'},
-  shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', x: 76,  z: 64,  look: {coat: 0x1f2a44, trim: 0xe6b422, pants: 0x1f2a44, boots: 0x111111, hair: 0x1a1410, mustache: 1, extra: 'uniform'}, where: 'on top of Kok-Tobe hill'},
-  aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', x: 40,  z: 134, look: {coat: 0xd8342c, pants: 0x2b2b44, boots: 0xffffff, hair: 0x2b1d14, hat: 'ponytail', extra: 'skater'}, where: 'at the Medeu ice rink in the mountains'}
+  abai:    {name: 'Abai Kunanbaiuly',    voice: 'pqHfZKP75CvOlQylNhV4', at: 'arbat', dx: 0, dz: 0, look: {coat: 0x2f3a56, trim: 0xc9a227, robe: 1, pants: 0x2a2a2a, boots: 0x3a2616, hair: 0x2a2a2a, beard: 0x3a3a3a, hat: 'skullcap', extra: 'book'}, where: 'on the Arbat (Zhibek Zholy street)'},
+  momysh:  {name: 'Bauyrzhan Momyshuly', voice: 'pNInz6obpgDQGcFmaJgB', at: 'cathedral', dx: 0, dz: -16, look: {coat: 0x7d7f4e, pants: 0x6b6d42, boots: 0x1a1a1a, hair: 0x1f1a17, belt: 0x4a3020, hat: 'officer', extra: 'officer'}, where: 'in Panfilov Park, by the wooden cathedral'},
+  abylai:  {name: 'Abylai Khan',         voice: 'nPczCjzI2devNBz1zQrb', at: 'monument', dx: 0, dz: -14,  look: {coat: 0x8a1c2b, trim: 0xe6b422, robe: 1, pants: 0x3a2616, boots: 0x2a1a10, hair: 0x1a1a1a, beard: 0x222222, hat: 'khan', extra: 'sword'}, where: 'on Republic Square, by the Independence Monument'},
+  shokan:  {name: 'Shokan Valikhanov',   voice: 'JBFqnCBsd6RMkjVDRZzb', at: 'cableTop', dx: 22, dz: 18,  look: {coat: 0x1f2a44, trim: 0xe6b422, pants: 0x1f2a44, boots: 0x111111, hair: 0x1a1410, mustache: 1, extra: 'uniform'}, where: 'on top of Kok-Tobe hill'},
+  aruzhan: {name: 'Aruzhan',             voice: 'cgSgspJ2msm6clMCkdW9', at: 'medeu', dx: 0, dz: -20, look: {coat: 0xd8342c, pants: 0x2b2b44, boots: 0xffffff, hair: 0x2b1d14, hat: 'ponytail', extra: 'skater'}, where: 'at the Medeu ice rink in the mountains'}
 };
 const STAGES = [
   {npc: 'abai',
@@ -15,7 +15,7 @@ const STAGES = [
           "I wrote the 'Book of Words', short reflections on knowledge, hard work and honesty. I also translated Pushkin and Krylov into Kazakh.",
           "You are standing on Zhibek Zholy, which means 'Silk Road'. Locals call this walking street the Almaty Arbat.",
           "Alas, the wind has carried away three pages of my writing. Will you find them and bring them back?"],
-   task: {label: "Find Abai's lost pages", items: [['page', 45, -80, 'a page'], ['page', 20, -45, 'a page'], ['page', -70, -60, 'a page']]},
+   task: {label: "Find Abai's lost pages", items: [['page', 'arbat', 70, 10, 'a page'], ['page', 'arbat', -60, 40, 'a page'], ['page', 'arbat', 20, -80, 'a page']]},
    done: ["You found them all! Thank you, my friend. Learning is a road that never ends.",
           "Now go east to the green park with the colourful wooden cathedral. A brave commander, Bauyrzhan Momyshuly, is waiting for you there."]},
   {npc: 'momysh',
@@ -33,14 +33,14 @@ const STAGES = [
           "Look up! This is the Independence Monument. It was built after Kazakhstan became independent in 1991.",
           "At its top stands the Golden Man: the gold-covered outfit of a Saka warrior, found in the Issyk burial mound near Almaty in 1969.",
           "Three golden pieces have been scattered around the city: a helmet, a belt and a breastplate. Bring them to me!"],
-   task: {label: 'Collect the golden pieces', items: [['gold', -20, 5, 'the golden helmet'], ['gold', -70, 30, 'the golden belt'], ['gold', 20, 60, 'the golden breastplate']]},
+   task: {label: 'Collect the golden pieces', items: [['gold', 'monument', -110, -60, 'the golden helmet'], ['gold', 'monument', 120, -30, 'the golden belt'], ['gold', 'monument', 0, 140, 'the golden breastplate']]},
    done: ["The golden treasure is complete! Thank you, brave one.",
           "Your next stop is Kok-Tobe, the hill with the TV tower to the south-east. Climb to the top: Shokan Valikhanov is waiting."]},
   {npc: 'shokan',
    talk: ["Ah, a fellow traveller! I am Shokan Valikhanov, a scholar and explorer. I lived from 1835 to 1865.",
           "The city below was founded in 1854 as the fort of Verny. In 1858 I set off from here on a secret journey to Kashgar, dressed as a merchant.",
           "But I have lost my map and my compass! One is somewhere on the western avenue, the other on the eastern one. Please bring them back."],
-   task: {label: 'Find the map and the compass', items: [['map', -70, -20, 'the map'], ['compass', 120, 20, 'the compass']]},
+   task: {label: 'Find the map and the compass', items: [['map', 'monument', -260, 0, 'the map'], ['compass', 'monument', 300, -40, 'the compass']]},
    done: ["Wonderful! Now I can travel again.",
           "Your last stop is high in the mountains: the Medeu ice rink. Follow the road south and climb up!"]},
   {npc: 'aruzhan',
@@ -56,10 +56,12 @@ const hash = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.c
 // ---------- Scene ----------
 let seed = 7;
 const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-const HILL = {x: 80, z: 70};
-// North is -z; the mountains (and Medeu) are south, like in real Almaty.
-const height = (x, z) => 10 * smooth(100, 140, z) + 18 * Math.exp(-(((x - HILL.x) ** 2) + ((z - HILL.z) ** 2)) / 338);
+// The city comes from OpenStreetMap (map-data.js, made by tools/osm.py): 1 game unit = 2 metres, north is -z.
+const MB = MAP.bounds, POI = MAP.poi, TOP = POI.cableTop;
+const MED = {x: (MB[0] + MB[1]) / 2, z: MB[3] + 2600}; // Medeu is far south in the mountains, reached by bus
+POI.medeu = [MED.x, MED.z];
+const height = (x, z) => 110 * Math.exp(-(((x - TOP[0]) ** 2) + ((z - TOP[1]) ** 2)) / 51200); // Kok-Tobe hill
+const zoneOf = (x, z) => z > MB[3] + 1500 ? 'medeu' : height(x, z) > 25 ? 'koktobe' : 'city';
 
 const canvas = $('c');
 const renderer = new T.WebGLRenderer({canvas, antialias: true});
@@ -67,14 +69,14 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene();
-scene.background = new T.Color(0x9fd8ef);
-scene.fog = new T.Fog(0x9fd8ef, 160, 520);
-const camera = new T.PerspectiveCamera(55, 1, 0.5, 900);
+scene.background = new T.Color(0xa9d6ee);
+scene.fog = new T.Fog(0xa9d6ee, 250, 1200);
+const camera = new T.PerspectiveCamera(55, 1, 0.3, 8000);
 scene.add(new T.HemisphereLight(0xffffff, 0x6b8f5a, 0.75));
 const sun = new T.DirectionalLight(0xfff2d6, 0.85);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, {left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 300});
+Object.assign(sun.shadow.camera, {left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400});
 scene.add(sun, sun.target);
 const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
@@ -82,98 +84,180 @@ addEventListener('resize', resize); resize();
 const mats = {};
 const M = c => mats[c] || (mats[c] = new T.MeshLambertMaterial({color: c}));
 function mesh(geo, c, x, y, z, p = scene, shadow = true) {
-  const m = new T.Mesh(geo, M(c)); m.position.set(x, y, z);
+  const m = new T.Mesh(geo, typeof c === 'number' ? M(c) : c); m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = shadow; p.add(m); return m;
 }
 const box = (w, h, d, c, x, y, z, p) => mesh(new T.BoxGeometry(w, h, d), c, x, y, z, p);
+function geo(pos, colors, uv) {
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  if (colors) g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
 const colliders = [];
 const block = (x, z, hw, hd) => colliders.push({x, z, hw, hd});
 
-// ground
-const gg = new T.PlaneGeometry(380, 380, 150, 150); gg.rotateX(-Math.PI / 2);
-const gp = gg.attributes.position;
-for (let i = 0; i < gp.count; i++) gp.setY(i, height(gp.getX(i) + 20, gp.getZ(i) + 30));
+// ground: a wide plain, the city ground with the Kok-Tobe hill on it
+mesh(new T.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), 0x86a86a, MED.x, -0.3, MB[3], scene, false).receiveShadow = true;
+const G0 = MB[0] - 300, G1 = MB[1] + 300, H0 = MB[2] - 300, H1 = MB[3] + 300;
+const gg = new T.PlaneGeometry(G1 - G0, H1 - H0, 160, 160).rotateX(-Math.PI / 2), gp = gg.attributes.position;
+for (let i = 0; i < gp.count; i++) gp.setY(i, height(gp.getX(i) + (G0 + G1) / 2, gp.getZ(i) + (H0 + H1) / 2));
 gg.computeVertexNormals();
-const ground = mesh(gg, 0x93c46e, 20, 0, 30); ground.castShadow = false;
+mesh(gg, 0x8db06f, (G0 + G1) / 2, 0, (H0 + H1) / 2).castShadow = false;
 
-// roads
-const RZ = [-105, -45, 5], RX = [-70, 20, 120], ROAD = 0x5a5a66;
-RZ.forEach(z => box(330, 0.1, 10, ROAD, 20, 0.06, z));
-RX.forEach(x => box(10, 0.1, 240, ROAD, x, 0.07, -25));
-{ // road climbing to Medeu: a strip that follows the terrain
-  const n = 30, pos = [], idx = [], ax = 20, az = 95, bx = 40, bz = 138, L = Math.hypot(bx - ax, bz - az), px = (bz - az) / L * 4, pz = -(bx - ax) / L * 4;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-    for (const s of [-1, 1]) pos.push(x + s * px, height(x + s * px, z + s * pz) + 0.12, z + s * pz);
-    if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+// buildings: real footprints, one merged mesh for walls (with windows) and one for roofs
+const wc = document.createElement('canvas'); wc.width = wc.height = 64;
+const wx = wc.getContext('2d');
+wx.fillStyle = '#fff'; wx.fillRect(0, 0, 64, 64); wx.fillStyle = '#5f7889'; wx.fillRect(16, 12, 32, 36); wx.fillStyle = '#93abbb'; wx.fillRect(16, 12, 32, 9);
+const winTex = new T.CanvasTexture(wc); winTex.wrapS = winTex.wrapT = T.RepeatWrapping;
+const PAL = [[0xeadbc4, 0xd8c1a0, 0xf2e7d5, 0xcfb99d, 0xe6cfbb, 0xd9cfc0], [0xbccdd9, 0xa8bccb, 0xd6dee4], [0xe3ddd2, 0xd3c8b7, 0xcac1b3, 0xe8e1d0]];
+const bpoly = [], wp = [], wu = [], wcol = [], rp = [], rcol = [], col = new T.Color(), roofC = new T.Color();
+MAP.b.forEach((b, i) => {
+  const [h, kind, ...c] = b, n = c.length / 2;
+  let cx = 0, cz = 0;
+  for (let k = 0; k < n; k++) { cx += c[2 * k]; cz += c[2 * k + 1]; }
+  if (height(cx / n, cz / n) > 2) return; // nothing is built on the hill slopes
+  col.setHex(PAL[kind][i % PAL[kind].length]); roofC.copy(col).multiplyScalar(0.72);
+  let d = 0;
+  for (let k = 0; k < n; k++) {
+    const ax = c[2 * k], az = c[2 * k + 1], bx = c[(2 * k + 2) % (2 * n)], bz = c[(2 * k + 3) % (2 * n)];
+    const u0 = d / 1.5, u1 = (d += Math.hypot(bx - ax, bz - az)) / 1.5, v = h / 1.5;
+    wp.push(ax, 0, az, bx, 0, bz, bx, h, bz, ax, 0, az, bx, h, bz, ax, h, az);
+    wu.push(u0, 0, u1, 0, u1, v, u0, 0, u1, v, u0, v);
+    for (let j = 0; j < 6; j++) wcol.push(col.r, col.g, col.b);
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = mesh(g, ROAD, 0, 0, 0); m.material = new T.MeshLambertMaterial({color: ROAD, side: T.DoubleSide});
-}
+  const shape = [];
+  for (let k = 0; k < n; k++) shape.push(new T.Vector2(c[2 * k], c[2 * k + 1]));
+  for (const tri of T.ShapeUtils.triangulateShape(shape, [])) for (const q of tri) { rp.push(shape[q].x, h, shape[q].y); rcol.push(roofC.r, roofC.g, roofC.b); }
+  const xs = c.filter((_, j) => j % 2 === 0), zs = c.filter((_, j) => j % 2);
+  bpoly.push({c, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs)});
+});
+const walls = new T.Mesh(geo(wp, wcol, wu), new T.MeshLambertMaterial({map: winTex, vertexColors: true, side: T.DoubleSide}));
+const roofs = new T.Mesh(geo(rp, rcol), new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide}));
+for (const m of [walls, roofs]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
 
-// Arbat: paved walking street with lamps and kiosks
-box(100, 0.12, 22, 0xc9a27e, 0, 0.08, -80);
-const lampGeo = new T.SphereGeometry(0.6, 8, 6);
-for (let x = -45; x <= 45; x += 15) for (const z of [-90, -70]) { box(0.3, 5, 0.3, 0x333333, x, 2.5, z); mesh(lampGeo, 0xfff3c4, x, 5.2, z); }
-[[-30, -88, 0xe85d4a], [25, -72, 0x2f8f5b], [-10, -72, 0x00afca]].forEach(([x, z, c]) => { box(4, 3, 3, c, x, 1.5, z); block(x, z, 2, 1.5); });
+// collisions: point-in-footprint test over a grid of buildings
+const GRID = 25, grid = new Map();
+for (const b of bpoly) for (let gx = Math.floor(b.x0 / GRID); gx <= Math.floor(b.x1 / GRID); gx++) for (let gz = Math.floor(b.z0 / GRID); gz <= Math.floor(b.z1 / GRID); gz++) {
+  const k = gx + ',' + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b);
+}
+function inside(c, x, z) {
+  let r = false;
+  for (let i = 0, n = c.length / 2, j = n - 1; i < n; j = i++) {
+    const xi = c[2 * i], zi = c[2 * i + 1], xj = c[2 * j], zj = c[2 * j + 1];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) r = !r;
+  }
+  return r;
+}
+const solid = (x, z) => (grid.get(Math.floor(x / GRID) + ',' + Math.floor(z / GRID)) || []).some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inside(b.c, x, z))
+  || colliders.some(c => Math.abs(x - c.x) < c.hw && Math.abs(z - c.z) < c.hd);
+const blocked = (x, z) => [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([a, b]) => solid(x + a, z + b));
 
-// city blocks
-function busy(x, z, r) {
-  if (RZ.some(q => Math.abs(z - q) < r + 7) || RX.some(q => Math.abs(x - q) < r + 7 && z < 100)) return true;
-  if (Math.abs(x) < 55 + r && Math.abs(z + 80) < 12 + r) return true;
-  return [[70, -70, 34], [-20, 40, 30], [HILL.x, HILL.z, 42], [40, 150, 40]].some(([a, b, c]) => Math.hypot(x - a, z - b) < c + r) || height(x, z) > 0.5;
+// streets
+const roadPts = [], rd = [[], []];
+for (const r of MAP.r) {
+  const [w, kind, ...c] = r;
+  for (let k = 0; k + 3 < c.length; k += 2) {
+    const ax = c[k], az = c[k + 1], bx = c[k + 2], bz = c[k + 3], L = Math.hypot(bx - ax, bz - az);
+    if (!L) continue;
+    const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, steps = Math.ceil(L / 15);
+    const y = (x, z) => { const h = height(x, z); return h + 0.06 + kind * 0.02 + (h > 1 ? 0.6 : 0); };
+    for (let s = 0; s < steps; s++) {
+      const x0 = ax + (bx - ax) * s / steps, z0 = az + (bz - az) * s / steps, x1 = ax + (bx - ax) * (s + 1) / steps, z1 = az + (bz - az) * (s + 1) / steps;
+      const q = [[x0 + nx, z0 + nz], [x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz]];
+      for (const i of [0, 1, 2, 0, 2, 3]) rd[kind].push(q[i][0], y(q[i][0], q[i][1]), q[i][1]);
+      if (zoneOf(x0, z0) === 'city' && !blocked(x0, z0)) roadPts.push([x0, z0]);
+    }
+  }
 }
-const BC = [0xeadfcb, 0xd9c3a5, 0xc4d4dc, 0xf3e9d8, 0xcdbfae, 0xe2cfc0];
-for (let x = -140; x <= 180; x += 24) for (let z = -140; z <= 95; z += 24) {
-  const w = 8 + rnd() * 8, d = 8 + rnd() * 8, h = 6 + rnd() * 24, cx = x + rnd() * 6 - 3, cz = z + rnd() * 6 - 3, c = BC[(rnd() * BC.length) | 0];
-  if (busy(cx, cz, Math.max(w, d) / 2)) continue;
-  box(w, h, d, c, cx, h / 2, cz); box(w + 0.4, 0.6, d + 0.4, 0x8a8f99, cx, h + 0.3, cz);
-  block(cx, cz, w / 2, d / 2);
-}
+[0x56585f, 0xcfae86].forEach((c, k) => { const m = mesh(geo(rd[k]), new T.MeshLambertMaterial({color: c, side: T.DoubleSide}), 0, 0, 0); m.castShadow = false; });
+const onRoad = (x, z) => roadPts.reduce((b, p) => Math.hypot(p[0] - x, p[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? p : b, roadPts[0]);
 
-// Panfilov Park and the wooden Ascension Cathedral
-const trunk = new T.BoxGeometry(0.6, 3, 0.6), crown = new T.ConeGeometry(2.2, 5, 7);
-for (let i = 0; i < 70; i++) {
-  const a = rnd() * 6.283, r = 16 + rnd() * 18, x = 70 + Math.cos(a) * r, z = -70 + Math.sin(a) * r;
-  if (Math.abs(z + 45) < 7 || Math.abs(x - 70) < 6) continue;
-  mesh(trunk, 0x7a5230, x, 1.5, z); mesh(crown, 0x3f8f4a, x, 5, z);
+// parks and trees
+const pk = [], trees = [];
+for (const c of MAP.p) {
+  const shape = [];
+  for (let k = 0; k < c.length; k += 2) shape.push(new T.Vector2(c[k], c[k + 1]));
+  for (const tri of T.ShapeUtils.triangulateShape(shape, [])) for (const q of tri) pk.push(shape[q].x, height(shape[q].x, shape[q].y) + 0.04, shape[q].y);
+  const xs = c.filter((_, j) => j % 2 === 0), zs = c.filter((_, j) => j % 2);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  for (let i = 0, n = Math.min(400, (x1 - x0) * (z1 - z0) / 40); i < n; i++) {
+    const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0);
+    if (inside(c, x, z) && !solid(x, z) && Math.hypot(x - POI.cathedral[0], z - POI.cathedral[1]) > 30) trees.push([x, z]);
+  }
 }
-const cat = new T.Group(); cat.position.set(70, 0, -70); scene.add(cat);
+mesh(geo(pk), new T.MeshLambertMaterial({color: 0x7fae63, side: T.DoubleSide}), 0, 0, 0).castShadow = false;
+for (let i = 0; i < 160; i++) { const a = rnd() * 6.283, r = 70 + rnd() * 160; trees.push([MED.x + Math.cos(a) * r, MED.z + Math.sin(a) * r]); }
+
+// Panfilov Park's wooden Ascension Cathedral
+const [CX, CZ] = POI.cathedral;
+const cat = new T.Group(); cat.position.set(CX, 0, CZ); scene.add(cat);
 const dome = (x, y, z, r, c) => { const m = mesh(new T.SphereGeometry(r, 14, 10), c, x, y, z, cat); m.scale.y = 1.35; box(0.15, 1.6, 0.15, 0xe6b422, x, y + r * 1.35 + 0.6, z, cat); };
 box(14, 10, 20, 0xf6d7b0, 0, 5, 0, cat); box(15, 1, 21, 0xffffff, 0, 10.5, 0, cat);
 box(6, 8, 6, 0xf6d7b0, 0, 15, 0, cat); dome(0, 20.5, 0, 3.2, 0x4fa3c7);
 [[5, 7, 0x2f8f5b], [-5, 7, 0xe6b422], [5, -7, 0xe6b422], [-5, -7, 0x2f8f5b]].forEach(([x, z, c]) => { box(2.4, 2.5, 2.4, 0xf6d7b0, x, 12.2, z, cat); dome(x, 14.2, z, 1.5, c); });
 box(5, 18, 5, 0xf6d7b0, 0, 9, 12, cat); dome(0, 19.6, 12, 2, 0x4fa3c7);
-block(70, -67.5, 7.5, 13);
+block(CX, CZ + 2.5, 7.5, 13);
 
 // Republic Square and the Independence Monument
-mesh(new T.CylinderGeometry(28, 28, 0.2, 40), 0xd8d2c4, -20, 0.1, 40);
-box(10, 1.5, 10, 0xbdb6a6, -20, 0.75, 40); box(6, 2, 6, 0xbdb6a6, -20, 2.5, 40);
-box(3, 26, 3, 0xf4f1e8, -20, 16.5, 40);
-const GOLD = 0xe6b422;
-box(3.4, 1.2, 1.2, GOLD, -20, 30.1, 40);
-mesh(new T.CylinderGeometry(0.45, 0.6, 2, 10), GOLD, -20, 31.7, 40);
-mesh(new T.SphereGeometry(0.45, 10, 8), GOLD, -20, 33.1, 40);
-mesh(new T.ConeGeometry(0.45, 1, 10), GOLD, -20, 33.9, 40);
-for (const s of [-1, 1]) { const w = box(0.2, 1.8, 0.9, GOLD, -20 + s * 1.2, 31.6, 39.6); w.rotation.z = -s * 0.6; }
-block(-20, 40, 5, 5);
+const [MX, MZ] = POI.monument, GOLD = 0xe6b422;
+mesh(new T.CylinderGeometry(28, 28, 0.2, 40), 0xd8d2c4, MX, 0.1, MZ).castShadow = false;
+box(10, 1.5, 10, 0xbdb6a6, MX, 0.75, MZ); box(6, 2, 6, 0xbdb6a6, MX, 2.5, MZ);
+box(3, 26, 3, 0xf4f1e8, MX, 16.5, MZ);
+box(3.4, 1.2, 1.2, GOLD, MX, 30.1, MZ);
+mesh(new T.CylinderGeometry(0.45, 0.6, 2, 10), GOLD, MX, 31.7, MZ);
+mesh(new T.SphereGeometry(0.45, 10, 8), GOLD, MX, 33.1, MZ);
+mesh(new T.ConeGeometry(0.45, 1, 10), GOLD, MX, 33.9, MZ);
+for (const s of [-1, 1]) box(0.2, 1.8, 0.9, GOLD, MX + s * 1.2, 31.6, MZ - 0.4).rotation.z = -s * 0.6;
+block(MX, MZ, 5, 5);
 
-// Kok-Tobe TV tower
-const ty = height(84, 72);
-for (let i = 0; i < 6; i++) mesh(new T.CylinderGeometry(0.9 - i * 0.1, 1 - i * 0.1, 7, 10), i % 2 ? 0xffffff : 0xd8342c, 84, ty + 3.5 + i * 7, 72);
-mesh(new T.CylinderGeometry(2.2, 2.2, 2.5, 14), 0xdddddd, 84, ty + 30, 72);
-block(84, 72, 1.5, 1.5);
+// Kok-Tobe: TV tower and the cable car from the city
+const [TX, TZ] = POI.tower, ty = height(TX, TZ);
+for (let i = 0; i < 8; i++) mesh(new T.CylinderGeometry(2.6 - i * 0.28, 2.9 - i * 0.28, 22, 12), i % 2 ? 0xffffff : 0xd8342c, TX, ty + 11 + i * 22, TZ);
+mesh(new T.CylinderGeometry(6, 6, 5, 16), 0xdddddd, TX, ty + 110, TZ);
+block(TX, TZ, 3.5, 3.5);
+const [LX, LZ] = POI.cableLow, lowY = height(LX, LZ), topY = height(...TOP);
+for (const [x, z, y] of [[LX, LZ, lowY], [TOP[0], TOP[1], topY]]) { box(10, 6, 8, 0xe9e4da, x, y + 3, z); box(11, 0.6, 9, 0x2d5f73, x, y + 6.3, z); block(x, z, 5, 4); }
+const cable = new T.Vector3(TOP[0] - LX, topY - lowY, TOP[1] - LZ);
+const wire = mesh(new T.CylinderGeometry(0.08, 0.08, cable.length(), 4), 0x333333, (LX + TOP[0]) / 2, (lowY + topY) / 2 + 9, (LZ + TOP[1]) / 2, scene, false);
+wire.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), cable.clone().normalize());
+const cabin = box(2.4, 2.2, 2.4, 0xd8342c, 0, 0, 0);
 
-// Medeu ice rink
-box(44, 0.3, 26, 0xe4f6ff, 40, 10.05, 150);
-box(44, 6, 5, 0x9aa8b8, 40, 13, 167); block(40, 167, 22, 2.5);
-for (const s of [-1, 1]) { box(5, 5, 26, 0x9aa8b8, 40 + s * 25, 12.5, 150); block(40 + s * 25, 150, 2.5, 13); }
+// bus stops for the ride to Medeu
+const BUS = onRoad(MX, MB[3] - 150);
+const stop = (x, z) => { box(5, 0.3, 2, 0x2d5f73, x, 2.6, z); for (const s of [-1, 1]) box(0.2, 2.6, 0.2, 0x333333, x + s * 2.3, 1.3, z); box(1.6, 1, 0.1, 0xfec50c, x, 3.3, z); };
+stop(BUS[0] + 6, BUS[1]); stop(MED.x - 8, MED.z - 90);
 
-// mountains to the south
-for (let i = 0; i < 16; i++) {
-  const x = -170 + i * 24 + rnd() * 10, z = 205 + rnd() * 50, h = 60 + rnd() * 70, r = 35 + rnd() * 20;
-  mesh(new T.ConeGeometry(r, h, 8), 0x7b8b9b, x, 10 + h / 2, z, scene, false);
-  mesh(new T.ConeGeometry(r * 0.34, h * 0.32, 8), 0xffffff, x, 10 + h - h * 0.16 + 0.3, z, scene, false);
+// Medeu ice rink among mountains
+box(44, 0.3, 26, 0xe4f6ff, MED.x, 0.15, MED.z);
+box(44, 6, 5, 0x9aa8b8, MED.x, 3, MED.z + 17); block(MED.x, MED.z + 17, 22, 2.5);
+for (const s of [-1, 1]) { box(5, 5, 26, 0x9aa8b8, MED.x + s * 25, 2.5, MED.z); block(MED.x + s * 25, MED.z, 2.5, 13); }
+const rock = new T.MeshLambertMaterial({color: 0x7b8b9b}), snow = new T.MeshLambertMaterial({color: 0xffffff});
+const peak = (x, z, h, r, m1 = rock, m2 = snow) => { mesh(new T.ConeGeometry(r, h, 8), m1, x, h / 2, z, scene, false); mesh(new T.ConeGeometry(r * 0.34, h * 0.32, 8), m2, x, h - h * 0.16 + 0.3, z, scene, false); };
+for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; peak(MED.x + Math.cos(a) * (300 + rnd() * 120), MED.z + Math.sin(a) * (300 + rnd() * 120), 150 + rnd() * 160, 120 + rnd() * 60); }
+// the Trans-Ili Alatau range south of the city, seen from everywhere
+const far1 = new T.MeshLambertMaterial({color: 0x9aaec2, fog: false}), far2 = new T.MeshLambertMaterial({color: 0xf4f8fb, fog: false});
+for (let i = 0; i < 16; i++) peak(MB[0] - 1500 + i * (MB[1] - MB[0] + 3000) / 15 + rnd() * 100, MB[3] + 1200 + rnd() * 300, 450 + rnd() * 400, 420 + rnd() * 200, far1, far2);
+
+// trees as two instanced meshes
+const tr = new T.InstancedMesh(new T.CylinderGeometry(0.25, 0.3, 2.4, 6), M(0x7a5230), trees.length), cr = new T.InstancedMesh(new T.ConeGeometry(1.8, 4.5, 7), M(0x3f8f4a), trees.length);
+const mtx = new T.Matrix4();
+trees.forEach(([x, z], i) => { const y = height(x, z), s = 0.8 + rnd() * 0.6; mtx.makeScale(s, s, s).setPosition(x, y + 1.2 * s, z); tr.setMatrixAt(i, mtx); mtx.makeScale(s, s, s).setPosition(x, y + 4 * s, z); cr.setMatrixAt(i, mtx); });
+for (const m of [tr, cr]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
+
+// lamps along the Arbat
+const lampGeo = new T.SphereGeometry(0.45, 8, 6);
+for (const r of MAP.r) {
+  const [w, kind, ...c] = r;
+  if (!kind || Math.hypot(c[0] - POI.arbat[0], c[1] - POI.arbat[1]) > 500) continue;
+  for (let k = 0; k + 3 < c.length; k += 2) {
+    const ax = c[k], az = c[k + 1], bx = c[k + 2], bz = c[k + 3], L = Math.hypot(bx - ax, bz - az);
+    for (let d = 6; d < L; d += 16) for (const s of [-1, 1]) {
+      const x = ax + (bx - ax) * d / L - (bz - az) / L * s * (w / 2 + 0.5), z = az + (bz - az) * d / L + (bx - ax) / L * s * (w / 2 + 0.5);
+      box(0.18, 3.4, 0.18, 0x333333, x, 1.7, z); mesh(lampGeo, 0xfff3c4, x, 3.5, z);
+    }
+  }
 }
 
 // ---------- People ----------
@@ -224,7 +308,7 @@ function person(o) {
   if (o.extra === 'sword') { const sw = box(0.08, 1.4, 0.12, 0xc0c6cc, -0.75, 1.4, 0.2); sw.rotation.z = 0.25; box(0.3, 0.08, 0.12, 0xe6b422, -0.6, 2.05, 0.2); }
   if (o.extra === 'book') box(0.4, 0.5, 0.12, 0x6b2a1a, 0, -1.2, 0.2, arms[0]);
   if (o.extra === 'backpack') box(0.8, 1, 0.4, 0xfec50c, 0, 2.2, -0.7);
-  g.userData = {legs, arms};
+  g.userData = {legs, arms}; g.scale.setScalar(0.6);
   scene.add(g); return g;
 }
 function animate(g, walk, t, talking) {
@@ -242,13 +326,14 @@ function label(text, g) {
   s.scale.set(8, 1.5, 1); s.position.y = 4.8; g.add(s); return s;
 }
 for (const [id, n] of Object.entries(NPC)) {
+  n.x = POI[n.at][0] + n.dx; n.z = POI[n.at][1] + n.dz;
   n.g = person(n.look); n.g.position.set(n.x, height(n.x, n.z), n.z);
   n.g.rotation.y = Math.PI; n.tag = label(n.name, n.g); n.id = id;
 }
 const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
 
 const marker = mesh(new T.OctahedronGeometry(0.7), 0xfec50c, 0, 0, 0, scene, false);
-const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 80, 12, 1, true), new T.MeshBasicMaterial({color: 0xfec50c, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide}));
+const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 120, 12, 1, true), new T.MeshBasicMaterial({color: 0xfec50c, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide}));
 scene.add(beam);
 
 // ---------- Items ----------
@@ -264,9 +349,10 @@ function spawn() {
   items.forEach(i => scene.remove(i.g)); items = [];
   const st = STAGES[S.stage];
   if (!st || !st.task || S.phase !== 'task') return;
-  st.task.items.forEach(([kind, x, z, name], k) => {
+  st.task.items.forEach(([kind, at, dx, dz, name], k) => {
     if (S.got.includes(k)) return;
-    const g = new T.Group(), m = ITEM[kind](); m.castShadow = true;
+    const [x, z] = onRoad(POI[at][0] + dx, POI[at][1] + dz);
+    const g = new T.Group(), m = ITEM[kind](); g.scale.setScalar(0.7); m.castShadow = true;
     m.position.y = 1.5; g.add(m);
     const r = new T.Mesh(ringGeo, ringMat); r.position.y = 0.15; g.add(r);
     g.position.set(x, height(x, z), z); scene.add(g);
@@ -275,8 +361,9 @@ function spawn() {
 }
 
 // ---------- State ----------
-const KEY = 'almaty-quest';
-const fresh = () => ({stage: 0, phase: 'meet', got: [], x: -30, z: -80, yaw: 0, t0: Date.now()});
+const KEY = 'almaty-quest-2';
+const START = onRoad(POI.arbat[0] - 30, POI.arbat[1]);
+const fresh = () => ({stage: 0, phase: 'meet', got: [], x: START[0], z: START[1], yaw: Math.atan2(POI.arbat[0] - START[0], POI.arbat[1] - START[1]), t0: Date.now()});
 let S = fresh();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 function valid(s) {
@@ -297,6 +384,22 @@ function target() {
     return best;
   }
   return NPC[st.npc];
+}
+// Rides between the city, Kok-Tobe and Medeu; `guide` picks the ride when the goal is in another area.
+const TRAVEL = [
+  {zone: 'city', to: 'koktobe', x: LX, z: LZ + 6, dest: [TOP[0] + 12, TOP[1] + 10], from: TOP, name: 'ride the cable car up to Kok-Tobe', ride: 'Riding the cable car…'},
+  {zone: 'koktobe', to: 'city', x: TOP[0], z: TOP[1] + 6, dest: onRoad(LX, LZ + 16), from: [LX, LZ], name: 'ride the cable car down to the city', ride: 'Riding the cable car…'},
+  {zone: 'city', to: 'medeu', x: BUS[0] + 6, z: BUS[1] + 2.5, dest: [MED.x - 8, MED.z - 80], from: [MED.x - 8, MED.z - 90], name: 'take the bus to Medeu', ride: 'The bus climbs into the mountains…'},
+  {zone: 'medeu', to: 'city', x: MED.x - 8, z: MED.z - 87.5, dest: [BUS[0] + 6, BUS[1] + 8], from: [BUS[0] + 6, BUS[1]], name: 'take the bus back to the city', ride: 'Back to the city…'}
+];
+function guide() {
+  const tg = target(), pz = zoneOf(S.x, S.z), tz = zoneOf(tg.x, tg.z);
+  return pz === tz ? tg : TRAVEL.find(t => t.zone === pz && t.to === tz) || TRAVEL.find(t => t.zone === pz && t.to === 'city');
+}
+let riding = false;
+function travel(tp) {
+  riding = true; toast(tp.ride); $('fade').style.opacity = 1;
+  setTimeout(() => { [S.x, S.z] = tp.dest; S.yaw = Math.atan2(S.x - tp.from[0], S.z - tp.from[1]); save(); $('fade').style.opacity = 0; riding = false; }, 900);
 }
 let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, 2200); }
@@ -362,7 +465,7 @@ addEventListener('keydown', e => {
     else if (!dlg.q && ['Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat) { e.preventDefault(); advance(); }
     return;
   }
-  if (e.code === 'KeyE' && near) return talk(near.id);
+  if (e.code === 'KeyE' && near) return near.tp ? travel(near.tp) : talk(near.id);
   if (e.code === 'KeyM') { muted = !muted; return toast(muted ? 'Voices off' : 'Voices on'); }
   keys.add(e.code);
 });
@@ -379,18 +482,15 @@ const k = (...c) => c.some(x => keys.has(x)) ? 1 : 0;
 let last = performance.now(), saveT = 0, camD = 20, moving = 0;
 function update(dt, t) {
   const fx = Math.sin(S.yaw), fz = Math.cos(S.yaw);
-  if (playing && !dlg) {
+  if (playing && !dlg && !riding) {
     const f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), r = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft');
     let mx = fx * f - fz * r, mz = fz * f + fx * r;
     const len = Math.hypot(mx, mz);
     if (len) {
-      const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 26 : 14) * dt / len;
-      let x = S.x + mx * sp, z = S.z + mz * sp;
-      for (const c of colliders) {
-        const dx = x - c.x, dz = z - c.z, ox = c.hw + 0.8 - Math.abs(dx), oz = c.hd + 0.8 - Math.abs(dz);
-        if (ox > 0 && oz > 0) { if (ox < oz) x += Math.sign(dx) * ox; else z += Math.sign(dz) * oz; }
-      }
-      S.x = Math.min(Math.max(x, -150), 190); S.z = Math.min(Math.max(z, -145), 168);
+      const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 28 : 12) * dt / len;
+      const x = S.x + mx * sp, z = S.z + mz * sp, med = zoneOf(S.x, S.z) === 'medeu';
+      const ok = (x, z) => !blocked(x, z) && (med ? Math.hypot(x - MED.x, z - MED.z) < 220 : x > G0 + 40 && x < G1 - 40 && z > H0 + 40 && z < H1 - 40);
+      if (ok(x, z)) { S.x = x; S.z = z; } else if (ok(x, S.z)) S.x = x; else if (ok(S.x, z)) S.z = z; // slide along walls
       player.rotation.y = Math.atan2(mx, mz);
     }
     moving = len ? 1 : 0;
@@ -399,18 +499,18 @@ function update(dt, t) {
   const py = height(S.x, S.z);
   player.position.set(S.x, py, S.z);
   // pull the camera in when a building stands between it and the player
-  let want = 20;
-  for (let d = 2; d <= 20; d++) if (colliders.some(c => Math.abs(S.x - fx * d - c.x) < c.hw + 0.6 && Math.abs(S.z - fz * d - c.z) < c.hd + 0.6)) { want = Math.max(d - 1.5, 3); break; }
+  let want = 13;
+  for (let d = 1; d <= 13; d++) if (solid(S.x - fx * d, S.z - fz * d)) { want = Math.max(d - 1, 2.5); break; }
   camD += (want - camD) * Math.min(1, dt * (want < camD ? 12 : 3));
   const sp = dlg && NPC[speaker];
   if (sp) { // conversation shot: both characters from the side
     const vx = sp.x - S.x, vz = sp.z - S.z, l = Math.hypot(vx, vz) || 1, mx = (S.x + sp.x) / 2, mz = (S.z + sp.z) / 2;
     const my = (py + height(sp.x, sp.z)) / 2;
-    camera.position.set(mx - vz / l * 9 - vx / l * 2, my + 3.4, mz + vx / l * 9 - vz / l * 2);
-    camera.lookAt(mx, my + 2.4, mz);
+    camera.position.set(mx - vz / l * 6 - vx / l * 1.3, my + 2.3, mz + vx / l * 6 - vz / l * 1.3);
+    camera.lookAt(mx, my + 1.6, mz);
   } else {
-    camera.position.set(S.x - fx * camD, py + 2 + Math.max(camD * 0.55, 10), S.z - fz * camD);
-    camera.lookAt(S.x + fx * 6, py + 2, S.z + fz * 6);
+    camera.position.set(S.x - fx * camD, py + 1.5 + Math.max(camD * 0.55, 6), S.z - fz * camD);
+    camera.lookAt(S.x + fx * 4, py + 1.4, S.z + fz * 4);
   }
   sun.position.set(S.x - 40, py + 100, S.z + 60); sun.target.position.set(S.x, py, S.z);
 
@@ -419,14 +519,16 @@ function update(dt, t) {
     const d = Math.hypot(n.x - S.x, n.z - S.z);
     if (d < 12) n.g.rotation.y = Math.atan2(S.x - n.x, S.z - n.z);
     animate(n.g, 0, t, dlg && speaker === n.id); n.tag.visible = !dlg;
-    if (d < 4.5 && (!near || d < near.d)) near = {id: n.id, d};
+    if (d < 3.5 && (!near || d < near.d)) near = {id: n.id, d};
   }
-  $('prompt').hidden = !(playing && near && !dlg);
-  if (near) $('pn').textContent = NPC[near.id].name;
+  for (const tp of TRAVEL) { const d = Math.hypot(tp.x - S.x, tp.z - S.z); if (d < 5 && (!near || d < near.d)) near = {tp, d}; }
+  $('prompt').hidden = !(playing && near && !dlg && !riding);
+  if (near) $('pn').textContent = near.tp ? near.tp.name : 'talk to ' + NPC[near.id].name;
+  const ct = (t * 0.04) % 1; cabin.position.set(LX + (TOP[0] - LX) * ct, lowY + (topY - lowY) * ct + 7.5, LZ + (TOP[1] - LZ) * ct);
 
   for (const i of items) {
     i.m.rotation.y += dt * 2; i.m.position.y = 1.5 + Math.sin(t * 3) * 0.3;
-    if (playing && Math.hypot(i.x - S.x, i.z - S.z) < 2.6) {
+    if (playing && Math.hypot(i.x - S.x, i.z - S.z) < 2.2) {
       scene.remove(i.g); items = items.filter(o => o !== i); S.got.push(i.k);
       const st = STAGES[S.stage], n = st.task.items.length;
       if (S.got.length >= n) { S.phase = 'return'; toast(`Found ${i.name}! Return to ${NPC[st.npc].name}.`); }
@@ -435,14 +537,14 @@ function update(dt, t) {
     }
   }
 
-  const tg = target(), ty2 = height(tg.x, tg.z);
-  beam.position.set(tg.x, ty2 + 40, tg.z); beam.visible = !dlg;
+  const tg = guide(), ty2 = height(tg.x, tg.z);
+  beam.position.set(tg.x, ty2 + 60, tg.z); beam.visible = !dlg;
   const isNpc = Object.values(NPC).includes(tg);
   marker.visible = isNpc && !dlg;
-  if (isNpc) { marker.position.set(tg.x, ty2 + 6 + Math.sin(t * 3) * 0.3, tg.z); marker.rotation.y += dt * 2; }
+  if (isNpc) { marker.position.set(tg.x, ty2 + 4 + Math.sin(t * 3) * 0.3, tg.z); marker.rotation.y += dt * 2; }
   const dx = tg.x - S.x, dz = tg.z - S.z;
   $('arrow').style.transform = `rotate(${Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz)}rad)`;
-  $('dist').textContent = Math.round(Math.hypot(dx, dz) * 10) + ' m';
+  $('dist').textContent = Math.round(Math.hypot(dx, dz) * 2) + ' m';
 
   if (playing && (saveT += dt) > 2) { saveT = 0; save(); }
 }
@@ -468,5 +570,5 @@ function boot(d) {
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id)}; // used by the self-check script
+window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid}; // used by the self-check script
 }

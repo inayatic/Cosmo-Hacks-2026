@@ -22,6 +22,8 @@ button.main{background:var(--gold);color:var(--navy)}
 #help{position:fixed;bottom:14px;left:16px;font-size:13px;background:rgba(13,43,69,.7);padding:6px 10px;border-radius:8px}
 #prompt{position:fixed;bottom:34%;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy);font-weight:800;padding:8px 16px;border-radius:999px}
 kbd{font:800 14px Rubik,sans-serif;border:2px solid currentColor;border-radius:6px;padding:0 6px}
+#fade{position:fixed;inset:0;background:#0d2b45;opacity:0;transition:opacity .4s;pointer-events:none}
+#osm{position:fixed;bottom:14px;right:16px;font-size:12px;background:rgba(13,43,69,.7);padding:4px 8px;border-radius:8px}#osm a{color:#fff}
 #toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:var(--blue);color:var(--navy);font-weight:800;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
 #dlg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));background:rgba(13,43,69,.95);border:2px solid var(--gold);border-radius:16px;padding:16px 20px}
 #who{color:var(--gold);font-size:18px}
@@ -44,15 +46,17 @@ kbd{font:800 14px Rubik,sans-serif;border:2px solid currentColor;border-radius:6
 <div id="obj"><small>Objective</small><b id="objT">Loading…</b></div>
 <div id="nav" aria-hidden="true"><svg id="arrow" viewBox="0 0 34 34"><polygon points="17,2 31,30 17,23 3,30" fill="#fec50c" stroke="#0d2b45" stroke-width="2"/></svg><span id="dist"></span></div>
 <div id="help">WASD / arrows: walk · Shift: run · drag mouse: turn camera · E: talk · M: mute voices</div>
-<div id="prompt" hidden>Press <kbd>E</kbd> to talk to <span id="pn"></span></div>
+<div id="prompt" hidden>Press <kbd>E</kbd> to <span id="pn"></span></div>
+<div id="fade"></div>
+<div id="osm">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
 <div id="toast" role="status"></div>
 <div id="dlg" hidden role="dialog" aria-live="polite"><b id="who"></b><p id="txt"></p><div id="ch"></div><button id="nx" class="main">Next ▸</button></div>
 <div id="menu" class="screen"><div>
 <h1>Almaty: <span>Steps Through History</span></h1>
 <p>Walk through Almaty, meet great figures from Kazakhstan's history and hear the stories of the places they stand in. Help each of them with a task, and they will tell you where to go next.</p>
-<ul><li><b>WASD</b> or <b>arrow keys</b> to walk, <b>Shift</b> to run</li><li>Drag the mouse to turn the camera</li><li><b>E</b> to talk, <b>Space</b> or <b>Enter</b> to continue a dialogue, <b>M</b> to mute voices</li><li>Follow the golden arrow and the light beam</li></ul>
+<ul><li><b>WASD</b> or <b>arrow keys</b> to walk, <b>Shift</b> to run</li><li>Drag the mouse to turn the camera</li><li><b>E</b> to talk, <b>Space</b> or <b>Enter</b> to continue a dialogue, <b>M</b> to mute voices</li><li>Follow the golden arrow and the light beam. Ride the cable car and the bus with <b>E</b></li></ul>
 <div class="row"><button class="main" id="go">Start the journey</button><button id="fresh" hidden>New game</button></div>
-<p class="note">The city is simplified. Dialogue is written for this game, based on historical facts.</p>
+<p class="note">Streets and buildings come from OpenStreetMap; Kok-Tobe and Medeu are simplified. Dialogue is written for this game, based on historical facts.</p>
 </div></div>
 <div id="end" class="screen" hidden><div>
 <h1>Journey <span>complete!</span></h1>
@@ -60,6 +64,7 @@ kbd{font:800 14px Rubik,sans-serif;border:2px solid currentColor;border-radius:6
 <div class="row"><button class="main" id="again">Play again</button></div>
 </div></div>
 <script src="three.min.js"></script>
+<script src="map-data.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
