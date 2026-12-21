@@ -443,6 +443,83 @@ const marker = mesh(new T.OctahedronGeometry(0.7), 0xfec50c, 0, 0, 0, scene, fal
 const beam = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 120, 12, 1, true), new T.MeshBasicMaterial({color: 0xfec50c, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide}));
 scene.add(beam);
 
+// ---------- Traffic: cars and passers-by, kept near the player so the city feels alive ----------
+// Each road becomes a lane list; agents move along one road and turn back at its end.
+const LANES = [[], []]; // [car lanes, walking lanes]: {r: road points, i: segment}
+const ROADS = MAP.r.map(([w, kind, ...c]) => { const p = []; for (let k = 0; k < c.length; k += 2) p.push([c[k], c[k + 1]]); return {w, kind, p}; });
+ROADS.forEach(r => {
+  if (zoneOf(...r.p[0]) !== 'city') return;
+  for (let i = 0; i + 1 < r.p.length; i++) {
+    if (!r.kind && r.w >= 5) LANES[0].push({r, i});
+    if (r.kind || r.w >= 5) LANES[1].push({r, i});
+  }
+});
+const CAR_COLORS = [0xffffff, 0xd8d8d8, 0x1a1a1a, 0x2b4f8a, 0xb3242d, 0x8a8f96, 0xf2c230, 0x3d6b3a];
+const carBody = new T.InstancedMesh(new T.BoxGeometry(2.2, 1.1, 4.6), new T.MeshLambertMaterial(), 60);
+const carTop = new T.InstancedMesh(new T.BoxGeometry(1.9, 0.9, 2.4), M(0x22313f), 60);
+for (const m of [carBody, carTop]) { m.castShadow = true; m.frustumCulled = false; scene.add(m); } // instances move all over the map
+const dummy = new T.Object3D();
+function walker() {
+  const g = new T.Group(), c = CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)], legs = [];
+  for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 0.25, 1.5, 0); g.add(l); box(0.32, 1.5, 0.32, 0x2a2f3a, 0, -0.75, 0, l); legs.push(l); }
+  mesh(new T.CylinderGeometry(0.5, 0.55, 1.5, 8), c, 0, 2.2, 0, g);
+  mesh(new T.SphereGeometry(0.4, 10, 8), SKIN, 0, 3.3, 0, g);
+  mesh(new T.SphereGeometry(0.42, 10, 6, 0, 6.283, 0, 1.4), rnd() < 0.5 ? 0x2b1d14 : 0x111111, 0, 3.4, -0.03, g);
+  g.userData.legs = legs; g.scale.setScalar(0.6); scene.add(g); return g;
+}
+const cars = Array.from({length: 60}, (_, k) => ({car: true, k, speed: 0}));
+const walkers = Array.from({length: 40}, () => ({g: walker(), speed: 0}));
+const segLen = a => Math.hypot(a.r.p[a.i + 1][0] - a.r.p[a.i][0], a.r.p[a.i + 1][1] - a.r.p[a.i][1]) || 1;
+function place(a) { // put an agent on a random lane near the player, out of sight if none fits
+  const L = LANES[a.car ? 0 : 1];
+  for (let n = 0; n < 40; n++) {
+    const o = L[Math.floor(Math.random() * L.length)], [x, z] = o.r.p[o.i], d = Math.hypot(x - S.x, z - S.z);
+    if (d < (a.car ? 220 : 110) && d > (a.car ? 40 : 15)) {
+      Object.assign(a, {r: o.r, i: o.i, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: (Math.random() < 0.5 ? 1 : -1), speed: a.car ? 14 + Math.random() * 10 : 2.5 + Math.random() * 1.5, on: true});
+      return;
+    }
+  }
+  a.on = false;
+}
+function move(a, dt) {
+  let left = a.speed * dt;
+  while (left > 0) {
+    const L = segLen(a), room = (a.dir > 0 ? 1 - a.t : a.t) * L;
+    if (left < room) { a.t += a.dir * left / L; break; }
+    left -= room;
+    const next = a.i + a.dir;
+    if (next < 0 || next + 1 >= a.r.p.length) a.dir *= -1; // end of the road: turn back
+    else { a.i = next; a.t = a.dir > 0 ? 0 : 1; }
+  }
+  const [ax, az] = a.r.p[a.i], [bx, bz] = a.r.p[a.i + 1], l = segLen(a), fx = (bx - ax) / l * a.dir, fz = (bz - az) / l * a.dir;
+  // cars keep to the right; walkers use the pavement (or either side of a walking street)
+  const off = a.car ? a.r.w / 4 : a.r.kind ? a.r.w / 3 * a.side : a.r.w / 2 + 0.8;
+  const ws = a.car ? 1 : a.side;
+  a.x = ax + (bx - ax) * a.t - fz * off * ws; a.z = az + (bz - az) * a.t + fx * off * ws; a.yaw = Math.atan2(fx, fz);
+}
+function traffic(dt, t) {
+  const city = zoneOf(S.x, S.z) === 'city';
+  for (const a of [...cars, ...walkers]) {
+    if (!a.on || Math.hypot(a.x - S.x, a.z - S.z) > (a.car ? 280 : 150)) { if (city) place(a); else a.on = false; if (a.on) move(a, 0); }
+    if (!a.on) continue;
+    // stop for the player instead of driving through them
+    const dx = S.x - a.x, dz = S.z - a.z, ahead = dx * Math.sin(a.yaw) + dz * Math.cos(a.yaw), near = Math.hypot(dx, dz) < (a.car ? 7 : 2.5) && ahead > 0;
+    if (!near && playing) move(a, dt);
+    const y = height(a.x, a.z);
+    if (a.car) {
+      dummy.position.set(a.x, y + 0.8, a.z); dummy.rotation.set(0, a.yaw, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix);
+      dummy.position.set(a.x - Math.sin(a.yaw) * 0.3, y + 1.8, a.z - Math.cos(a.yaw) * 0.3); dummy.updateMatrix(); carTop.setMatrixAt(a.k, dummy.matrix);
+    } else {
+      a.g.position.set(a.x, y, a.z); a.g.rotation.y = a.yaw;
+      const s = near ? 0 : Math.sin(t * 7 + a.speed * 10) * 0.5; a.g.userData.legs[0].rotation.x = s; a.g.userData.legs[1].rotation.x = -s;
+    }
+  }
+  for (const a of cars) if (!a.on) { dummy.position.set(0, -50, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix); carTop.setMatrixAt(a.k, dummy.matrix); }
+  for (const a of walkers) a.g.visible = !!a.on;
+  carBody.instanceMatrix.needsUpdate = carTop.instanceMatrix.needsUpdate = true;
+}
+cars.forEach(a => carBody.setColorAt(a.k, new T.Color(CAR_COLORS[a.k % CAR_COLORS.length])));
+
 // ---------- Items ----------
 const ITEM = {
   page: () => new T.Mesh(new T.BoxGeometry(1.2, 0.08, 1.6), new T.MeshLambertMaterial({color: 0xffffff, emissive: 0x666655})),
@@ -809,6 +886,7 @@ function update(dt, t) {
     }
     moving = len ? 1 : 0;
   }
+  traffic(dt, t);
   if (mg && mg.update) mg.update(dt, t);
   if (mg && mg.type === 'aitys') { mg.left -= dt; $('tbarV').style.width = Math.max(0, mg.left / 20 * 100) + '%'; if (mg.left <= 0) mg.pick(-1); }
   if (myHorse.visible) gallop(myHorse, moving, t); else animate(player, playing && !dlg ? moving : 0, t);
@@ -906,5 +984,5 @@ function boot(d) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid,
-  mg: () => mg && mg.type, win: () => mg && mg.win(), riding: () => !!riding}; // used by the self-check script
+  mg: () => mg && mg.type, traffic: () => [cars.filter(a => a.on).length, walkers.filter(a => a.on).length, LANES[0].length, LANES[1].length, cars[0]], win: () => mg && mg.win(), riding: () => !!riding}; // used by the self-check script
 }
