@@ -394,60 +394,89 @@ for (const r of MAP.r) {
 }
 
 // ---------- People ----------
-// Characters are built from simple shapes; `look` (in NPC above) picks clothes, hair and props.
-const SKIN = 0xd9a77c;
-function person(o) {
+// Characters are built in code from smooth shapes, with knees and elbows; `look` (in NPC above) picks clothes, hair and props.
+// `lite` drops face details and shadows, for the many passers-by.
+const SKIN = 0xd9a77c, skinMat = std({color: SKIN, roughness: 0.6});
+const GEO = {}, G = (k, f) => GEO[k] || (GEO[k] = f()); // shared geometry: people are many
+const V2 = (r, y) => new T.Vector2(r, y);
+const lathe = pts => new T.LatheGeometry(pts.map(([r, y]) => V2(r, y)), 18);
+function person(o, lite) {
   const g = new T.Group();
-  const cyl = (rt, rb, h, c, x, y, z, p = g) => mesh(new T.CylinderGeometry(rt, rb, h, 12), c, x, y, z, p);
-  const sph = (r, c, x, y, z, p = g) => mesh(new T.SphereGeometry(r, 14, 10), c, x, y, z, p);
-  const cap = (r, c, x, y, z, p) => mesh(new T.SphereGeometry(r, 14, 8, 0, 6.283, 0, Math.PI / 2), c, x, y, z, p);
+  const add = (k, f, c, x, y, z, p = g, s) => { const m = mesh(G(k, f), c, x, y, z, p, !lite); if (s) m.scale.set(...s); return m; };
+  const ball = (r, c, x, y, z, p, s) => add('s' + r, () => new T.SphereGeometry(r, 16, 12), c, x, y, z, p, s);
+  const cyl = (rt, rb, h, c, x, y, z, p) => add(`c${rt},${rb},${h}`, () => new T.CylinderGeometry(rt, rb, h, 14), c, x, y, z, p);
+  const cube = (w, h, d, c, x, y, z, p) => add(`b${w},${h},${d}`, () => new T.BoxGeometry(w, h, d), c, x, y, z, p);
+  const dome = (r, c, x, y, z, p, th = Math.PI / 2) => add(`d${r},${th}`, () => new T.SphereGeometry(r, 16, 8, 0, 6.283, 0, th), c, x, y, z, p);
   const pivot = (x, y, p = g) => { const q = new T.Group(); q.position.set(x, y, 0); p.add(q); return q; };
-  const legs = [-0.25, 0.25].map(x => {
-    const l = pivot(x, 1.55); cyl(0.2, 0.17, 1.4, o.pants, 0, -0.7, 0, l); box(0.34, 0.25, 0.55, o.boots, 0, -1.43, 0.08, l);
-    if (o.extra === 'skater') box(0.06, 0.08, 0.7, 0xb8c2cc, 0, -1.6, 0.08, l);
+  const knees = [], elbows = [];
+  // legs: hip -> thigh -> knee -> shin -> shoe
+  const legs = [-0.17, 0.17].map(x => {
+    const l = pivot(x, 1.85), k = pivot(0, -0.9, l); knees.push(k);
+    cyl(0.16, 0.12, 0.92, o.pants, 0, -0.45, 0, l); if (!lite) ball(0.12, o.pants, 0, 0, 0, k);
+    cyl(0.12, 0.085, 0.82, o.pants, 0, -0.4, 0, k);
+    ball(1, o.boots, 0, -0.86, 0.07, k, [0.12, 0.1, 0.24]);
+    if (o.extra === 'skater') cube(0.04, 0.05, 0.46, 0xb8c2cc, 0, -0.98, 0.07, k);
     return l;
   });
-  if (o.robe) { cyl(0.52, 0.85, 2, o.coat, 0, 1.75, 0); box(0.14, 2, 0.06, o.trim, 0, 1.75, 0.68).rotation.x = -0.16; cyl(0.66, 0.66, 0.16, 0xe6b422, 0, 2, 0); }
-  else { cyl(0.52, 0.58, 1.3, o.coat, 0, 2.15, 0); cyl(0.6, 0.6, 0.14, o.belt || 0x2a2a2a, 0, 1.62, 0); }
-  sph(0.53, o.coat, 0, 2.72, 0).scale.y = 0.55;
+  ball(1, o.pants, 0, 1.84, 0, g, [0.34, 0.2, 0.24]); // hips
+  // torso: a lathe profile (waist, chest, shoulders) flattened front to back
+  add('torso', () => lathe([[0, 1.75], [0.34, 1.8], [0.35, 1.98], [0.32, 2.25], [0.39, 2.6], [0.41, 2.84], [0.33, 3], [0.14, 3.09], [0, 3.1]]), o.coat, 0, 0, 0, g, [1, 1, 0.68]);
+  if (o.robe) {
+    add('robe', () => lathe([[0, 0.3], [0.62, 0.3], [0.53, 0.9], [0.43, 1.6], [0.37, 2.2], [0, 2.2]]), o.coat, 0, 0, 0, g, [1, 1, 0.8]);
+    cube(0.08, 1.9, 0.04, o.trim, 0, 1.25, 0.41).rotation.x = -0.1;
+    cyl(0.39, 0.39, 0.1, 0xe6b422, 0, 2.02, 0).scale.z = 0.76;
+  } else cyl(0.345, 0.345, 0.1, o.belt || 0x2a2a2a, 0, 1.97, 0).scale.z = 0.7;
+  // arms: shoulder -> upper arm -> elbow -> forearm -> hand
   const arms = [-1, 1].map(s => {
-    const a = pivot(s * 0.66, 2.72); a.rotation.z = s * 0.1;
-    cyl(0.17, 0.15, 1.15, o.coat, 0, -0.55, 0, a); sph(0.15, SKIN, 0, -1.18, 0, a);
-    if (o.trim) cyl(0.16, 0.16, 0.1, o.trim, 0, -1.08, 0, a);
+    const a = pivot(s * 0.44, 2.88), e = pivot(0, -0.72, a); a.rotation.z = s * 0.08; elbows.push(e);
+    ball(0.13, o.coat, 0, 0, 0, a); cyl(0.11, 0.095, 0.74, o.coat, 0, -0.36, 0, a);
+    if (!lite) ball(0.095, o.coat, 0, 0, 0, e);
+    cyl(0.092, 0.075, 0.66, o.coat, 0, -0.32, 0, e);
+    if (o.trim) cyl(0.085, 0.085, 0.07, o.trim, 0, -0.6, 0, e);
+    ball(1, skinMat, 0, -0.73, 0.01, e, [0.075, 0.1, 0.05]);
     return a;
   });
-  cyl(0.16, 0.18, 0.3, SKIN, 0, 2.95, 0);
-  const h = pivot(0, 3.35);
-  sph(0.42, SKIN, 0, 0, 0, h).scale.y = 1.1;
-  for (const s of [-1, 1]) {
-    sph(0.075, 0xffffff, s * 0.15, 0.05, 0.36, h); sph(0.04, 0x1a1a1a, s * 0.15, 0.05, 0.42, h);
-    box(0.18, 0.04, 0.04, o.hair, s * 0.15, 0.17, 0.39, h);
+  // head
+  cyl(0.1, 0.11, 0.24, skinMat, 0, 3.12, 0);
+  const h = pivot(0, 3.38);
+  ball(1, skinMat, 0, 0, 0, h, [0.23, 0.26, 0.245]); // skull
+  ball(1, skinMat, 0, -0.11, 0.04, h, [0.18, 0.17, 0.19]); // jaw
+  ball(1, 0xc99670, 0, -0.03, 0.23, h, [0.04, 0.06, 0.06]); // nose
+  if (!lite) {
+    for (const s of [-1, 1]) {
+      ball(1, skinMat, s * 0.23, -0.01, 0, h, [0.025, 0.065, 0.045]); // ear
+      ball(0.035, 0xf4f1ea, s * 0.085, 0.035, 0.195, h); ball(0.02, 0x2a1b10, s * 0.085, 0.035, 0.226, h); // eye
+      cube(0.1, 0.022, 0.03, o.hair, s * 0.085, 0.1, 0.215, h).rotation.z = -s * 0.12; // brow
+    }
+    cube(0.085, 0.02, 0.02, 0xa0524a, 0, -0.145, 0.205, h); // lips
   }
-  box(0.08, 0.14, 0.1, 0xc99670, 0, -0.04, 0.43, h); box(0.16, 0.03, 0.03, 0x8a4a3a, 0, -0.21, 0.39, h);
-  sph(0.45, o.hair, 0, 0.1, -0.1, h);
-  if (o.beard) { sph(0.3, o.beard, 0, -0.32, 0.2, h).scale.set(1, 1.2, 0.8); box(0.3, 0.06, 0.07, o.beard, 0, -0.13, 0.42, h); }
-  if (o.mustache) box(0.3, 0.06, 0.07, o.hair, 0, -0.13, 0.42, h);
-  if (o.hat === 'skullcap') { cap(0.45, 0x1d1d2b, 0, 0.12, 0, h); cyl(0.455, 0.455, 0.07, 0xc9a227, 0, 0.15, 0, h); }
-  if (o.hat === 'khan') { cyl(0.5, 0.5, 0.28, 0x5a3b22, 0, 0.32, 0, h); mesh(new T.ConeGeometry(0.42, 0.85, 12), 0x8a1c2b, 0, 0.88, 0, h); sph(0.1, 0xe6b422, 0, 1.32, 0, h); sph(0.12, 0xffffff, 0, 1.45, 0, h); }
+  const hair = add('hair', () => new T.SphereGeometry(0.255, 16, 10, 0, 6.283, 0, 1.75), o.hair, 0, 0.02, -0.025, h, [0.96, 1.06, 1.04]);
+  hair.rotation.x = -0.4; // hairline sits back from the forehead
+  if (o.beard) { ball(1, o.beard, 0, -0.17, 0.08, h, [0.17, 0.19, 0.15]); cube(0.15, 0.03, 0.03, o.beard, 0, -0.095, 0.225, h); }
+  if (o.mustache) cube(0.15, 0.03, 0.03, o.hair, 0, -0.095, 0.225, h);
+  if (o.hat === 'skullcap') { dome(0.262, 0x1d1d2b, 0, 0.05, 0, h); cyl(0.265, 0.265, 0.045, 0xc9a227, 0, 0.07, 0, h); }
+  if (o.hat === 'khan') { cyl(0.29, 0.28, 0.16, 0x5a3b22, 0, 0.18, 0, h); add('khan', () => new T.ConeGeometry(0.24, 0.5, 14), 0x8a1c2b, 0, 0.5, 0, h); ball(0.06, 0xe6b422, 0, 0.76, 0, h); ball(0.07, 0xffffff, 0, 0.84, 0, h); }
   if (o.hat === 'officer') {
-    cyl(0.45, 0.45, 0.1, 0x8b1e2d, 0, 0.3, 0, h); cyl(0.52, 0.45, 0.22, o.coat, 0, 0.45, 0, h);
-    box(0.5, 0.04, 0.25, 0x1a1a1a, 0, 0.27, 0.42, h); box(0.1, 0.1, 0.03, 0xd8342c, 0, 0.42, 0.5, h);
+    cyl(0.26, 0.26, 0.07, 0x8b1e2d, 0, 0.17, 0, h); cyl(0.31, 0.26, 0.13, o.coat, 0, 0.27, 0, h);
+    cube(0.28, 0.025, 0.15, 0x1a1a1a, 0, 0.15, 0.24, h); cube(0.06, 0.06, 0.02, 0xd8342c, 0, 0.26, 0.29, h);
   }
-  if (o.hat === 'ballcap') { cap(0.45, 0xfec50c, 0, 0.12, 0, h); box(0.5, 0.04, 0.3, 0xfec50c, 0, 0.14, 0.5, h); }
-  if (o.hat === 'ponytail') { sph(0.2, o.hair, 0, 0.1, -0.5, h); cyl(0.1, 0.06, 0.7, o.hair, 0, -0.3, -0.55, h); cyl(0.2, 0.2, 0.18, 0xd8342c, 0, -0.45, 0, h); }
-  if (o.extra === 'officer' || o.extra === 'uniform') for (const s of [-1, 1]) box(0.32, 0.05, 0.22, o.extra === 'uniform' ? 0xe6b422 : 0x5a5c38, s * 0.48, 2.98, 0);
-  if (o.extra === 'officer') { const b = box(0.1, 1.5, 0.05, o.belt, 0, 2.2, 0.56); b.rotation.z = 0.6; }
-  if (o.extra === 'uniform') for (let i = 0; i < 4; i++) sph(0.05, 0xe6b422, 0, 2.55 - i * 0.25, 0.56);
-  if (o.extra === 'sword') { const sw = box(0.08, 1.4, 0.12, 0xc0c6cc, -0.75, 1.4, 0.2); sw.rotation.z = 0.25; box(0.3, 0.08, 0.12, 0xe6b422, -0.6, 2.05, 0.2); }
-  if (o.extra === 'book') box(0.4, 0.5, 0.12, 0x6b2a1a, 0, -1.2, 0.2, arms[0]);
-  if (o.extra === 'backpack') box(0.8, 1, 0.4, 0xfec50c, 0, 2.2, -0.7);
-  g.userData = {legs, arms}; g.scale.setScalar(0.6);
+  if (o.hat === 'ballcap') { dome(0.265, 0xfec50c, 0, 0.05, 0, h); cube(0.28, 0.025, 0.18, 0xfec50c, 0, 0.08, 0.29, h); }
+  if (o.hat === 'ponytail') { ball(0.1, o.hair, 0, 0.05, -0.27, h); cyl(0.05, 0.03, 0.4, o.hair, 0, -0.17, -0.31, h); cyl(0.14, 0.14, 0.1, 0xd8342c, 0, -0.3, 0, h); }
+  if (o.extra === 'officer' || o.extra === 'uniform') for (const s of [-1, 1]) cube(0.2, 0.04, 0.16, o.extra === 'uniform' ? 0xe6b422 : 0x5a5c38, s * 0.36, 3.0, 0);
+  if (o.extra === 'officer') cube(0.07, 1.0, 0.04, o.belt, 0, 2.45, 0.28).rotation.z = 0.6;
+  if (o.extra === 'uniform') for (let i = 0; i < 4; i++) ball(0.035, 0xe6b422, 0, 2.75 - i * 0.18, 0.275);
+  if (o.extra === 'sword') { cube(0.05, 1.0, 0.08, 0xc0c6cc, -0.42, 1.4, 0.15).rotation.z = 0.25; cube(0.2, 0.05, 0.08, 0xe6b422, -0.31, 1.88, 0.15); }
+  if (o.extra === 'book') cube(0.28, 0.36, 0.08, 0x6b2a1a, 0, -0.72, 0.1, elbows[0]);
+  if (o.extra === 'backpack') cube(0.55, 0.7, 0.26, 0xfec50c, 0, 2.45, -0.38);
+  g.userData = {legs, arms, knees, elbows}; g.scale.setScalar(0.6);
   scene.add(g); return g;
 }
 function animate(g, walk, t, talking) {
-  const {legs, arms} = g.userData, s = Math.sin(t * 9) * walk;
+  const {legs, arms, knees, elbows} = g.userData, s = Math.sin(t * 9) * walk, c = Math.cos(t * 9) * walk;
   legs[0].rotation.x = s * 0.6; legs[1].rotation.x = -s * 0.6;
+  knees[0].rotation.x = 0.05 + Math.max(0, -c) * 0.9; knees[1].rotation.x = 0.05 + Math.max(0, c) * 0.9; // the knee lifts the foot as the leg swings forward
   arms[0].rotation.x = -s * 0.5; arms[1].rotation.x = talking ? -0.9 + Math.sin(t * 4) * 0.25 : s * 0.5;
+  elbows[0].rotation.x = -0.15 - walk * 0.35; elbows[1].rotation.x = talking ? -0.7 : -0.15 - walk * 0.35;
 }
 function label(text, g) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
@@ -465,7 +494,7 @@ for (const [id, n] of Object.entries(NPC)) {
   n.g.rotation.y = Math.PI; n.tag = label(n.name, n.g); n.id = id;
 }
 const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
-const sabre = box(0.08, 0.12, 1.6, 0xd6dde4, 0, -1.2, 0.8, player.userData.arms[1]); sabre.visible = false;
+const sabre = box(0.05, 0.08, 1.6, 0xd6dde4, 0, -0.73, 0.8, player.userData.elbows[1]); sabre.visible = false;
 
 // horses: a galloping glTF horse (morph animation) for the player and the shadow riders
 const dataBuf = u => Uint8Array.from(atob(u.split(',')[1]), ch => ch.charCodeAt(0)).buffer;
@@ -481,8 +510,8 @@ new T.GLTFLoader().parse(dataBuf(ASSETS['Horse.glb']), '', gl => {
 });
 function horse(shadow) { const g = new T.Group(); g.userData.shadow = shadow; scene.add(g); HORSE ? fillHorse(g) : waiting.push(g); return g; }
 const gallop = (h, run, t) => h.userData.mix && h.userData.mix.setTime(run ? t * 1.2 : 0);
-const RIDE_Y = 0.96; // seat height on a horse, in world units
-const seat = (p, on) => p.userData.legs.forEach((l, i) => { l.rotation.z = on ? (i ? 0.7 : -0.7) : 0; l.rotation.x = 0; });
+const RIDE_Y = 0.8; // seat height on a horse, in world units
+const seat = (p, on) => p.userData.legs.forEach((l, i) => { l.rotation.set(on ? -0.5 : 0, 0, on ? (i ? 0.6 : -0.6) : 0); p.userData.knees[i].rotation.x = on ? 1 : 0; p.userData.elbows[i].rotation.x = on ? -0.6 : 0; });
 const myHorse = horse(false); myHorse.visible = false;
 // Oblivion's creatures are glowing purple shadows
 const shadowMat = std({color: 0x2b2340, emissive: 0x2a1650});
@@ -517,16 +546,12 @@ const carWheel = new T.InstancedMesh(new T.CylinderGeometry(0.42, 0.42, 0.32, 14
 const WHEELS = [[-1, 1.5], [1, 1.5], [-1, -1.5], [1, -1.5]];
 for (const m of [carBody, carTop, carWheel]) { m.castShadow = true; m.frustumCulled = false; scene.add(m); } // instances move all over the map
 const dummy = new T.Object3D();
-function walker() {
-  const g = new T.Group(), c = CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)], legs = [];
-  for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 0.25, 1.5, 0); g.add(l); box(0.32, 1.5, 0.32, 0x2a2f3a, 0, -0.75, 0, l); legs.push(l); }
-  mesh(new T.CylinderGeometry(0.5, 0.55, 1.5, 8), c, 0, 2.2, 0, g);
-  mesh(new T.SphereGeometry(0.4, 10, 8), SKIN, 0, 3.3, 0, g);
-  mesh(new T.SphereGeometry(0.42, 10, 6, 0, 6.283, 0, 1.4), rnd() < 0.5 ? 0x2b1d14 : 0x111111, 0, 3.4, -0.03, g);
-  g.userData.legs = legs; g.scale.setScalar(0.6); scene.add(g); return g;
-}
+const HAIR = [0x2b1d14, 0x111111, 0x4a3020, 0x6b4a2a];
+const pick = a => a[Math.floor(rnd() * a.length)];
+const walker = () => person({coat: pick(CAR_COLORS), pants: pick([0x2a2f3a, 0x3b4a6b, 0x55504a, 0x1a1a1a]), boots: pick([0x1a1a1a, 0xf2f2f2, 0x5a3b22]), hair: pick(HAIR),
+  hat: pick(['', '', '', 'ponytail', 'ballcap'])}, true);
 const cars = Array.from({length: 60}, (_, k) => ({car: true, k, speed: 0}));
-const walkers = Array.from({length: 40}, () => ({g: walker(), speed: 0}));
+const walkers = Array.from({length: 28}, () => ({g: walker(), speed: 0}));
 const segLen = a => Math.hypot(a.r.p[a.i + 1][0] - a.r.p[a.i][0], a.r.p[a.i + 1][1] - a.r.p[a.i][1]) || 1;
 function place(a) { // put an agent on a random lane near the player, out of sight if none fits
   const L = LANES[a.car ? 0 : 1];
@@ -572,7 +597,7 @@ function traffic(dt, t) {
       WHEELS.forEach(([wx, wz], j) => { dummy.position.set(a.x + cs * wx + sn * wz, y + 0.42, a.z - sn * wx + cs * wz); dummy.updateMatrix(); carWheel.setMatrixAt(a.k * 4 + j, dummy.matrix); });
     } else {
       a.g.position.set(a.x, y, a.z); a.g.rotation.y = a.yaw;
-      const s = near ? 0 : Math.sin(t * 7 + a.speed * 10) * 0.5; a.g.userData.legs[0].rotation.x = s; a.g.userData.legs[1].rotation.x = -s;
+      animate(a.g, near ? 0 : 0.8, t * 0.8 + a.speed * 10);
     }
   }
   for (const a of cars) if (!a.on) { dummy.position.set(0, -50, 0); dummy.updateMatrix(); carBody.setMatrixAt(a.k, dummy.matrix); carTop.setMatrixAt(a.k, dummy.matrix); for (let j = 0; j < 4; j++) carWheel.setMatrixAt(a.k * 4 + j, dummy.matrix); }
@@ -850,7 +875,7 @@ function course(done, type, label, time, pts, make) {
 }
 function mount(on) {
   myHorse.visible = sabre.visible = on; seat(player, on);
-  if (!on) player.userData.arms[1].rotation.x = 0;
+  if (!on) player.userData.arms[1].rotation.x = 0; // seat() has already reset the elbows
 }
 
 // ---------- Sound: a plucked dombra tune and effects, made in the browser ----------
