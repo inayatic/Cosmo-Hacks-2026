@@ -8,15 +8,15 @@ Young people often know little about the history of their own city. Textbooks fe
 
 ## The solution
 
-A browser 3D game set in a simplified Almaty. You walk between real landmarks and meet figures from Kazakhstan's history. Each one tells the story of their place and gives you a task. Complete it, and they tell you where to go next.
+A story-driven 3D browser game on the real streets of Almaty. A grey mist called Oblivion is making the city forget its past. The player meets figures from Kazakhstan's history at real landmarks; each tells the story of their place, gives a task and sends the player on. With every chapter the mist gets thinner.
 
-| Place | Character | Task |
-|---|---|---|
-| Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find three lost pages of his writing |
-| Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions |
-| Republic Square, Independence Monument | Abylai Khan | Collect the pieces of the Golden Man |
-| Kok-Tobe hill | Shokan Valikhanov | Bring back his map and compass |
-| Medeu ice rink | Aruzhan, a skater (fictional) | The finale |
+| Chapter | Place | Character | What you do |
+|---|---|---|---|
+| I. The Poet's Words | Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find his lost pages, then win an aitys (poetry duel) against the Shadow Akyn |
+| II. The Soldier's Oath | Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions |
+| III. The Khan's Sabre | Republic Square, Independence Monument | Abylai Khan | Collect the Golden Man, then fight shadow riders on horseback |
+| IV. The Explorer's Road | Kok-Tobe hill (cable car) | Shokan Valikhanov | Bring back his map and compass |
+| V. The Ice of Medeu | Medeu ice rink (bus 12) | Aruzhan, a skater (fictional) | Skate through the gates, then the final memory test |
 
 ## How to run
 
@@ -27,14 +27,16 @@ Open `index.html` in a browser. No install and no server are needed, and it work
 - WASD or arrow keys: walk, Shift: run
 - Drag the mouse: turn the camera
 - E: talk, Space or Enter: continue a dialogue, 1–3: answer a quiz question
-- M: mute or unmute the voices
+- E at a station or bus stop: ride the cable car or bus 12 (Space skips the ride)
+- Space on horseback: swing the sabre
+- M: sound on or off (voices, dombra music and effects)
 - The golden arrow and light beam point to your next goal
 
 Progress is saved in the browser automatically.
 
 ## Editing the story
 
-All characters, dialogue, tasks and item positions are in the `NPC` and `STAGES` lists at the top of `game.js`.
+All characters, dialogue, tasks, mini-games and item positions are in the Story part at the top of `game.js` (`NPC`, `PROLOGUE`, `STAGES`, `AITYS`).
 
 ## Voices
 
@@ -46,6 +48,7 @@ ELEVENLABS_API_KEY=your-key node tools/voice.js
 
 ## Notes
 
-- The city layout is simplified and not to scale.
+- Streets, buildings and parks come from OpenStreetMap (© OpenStreetMap contributors, ODbL), converted by `tools/osm.py` into `map-data.js`. Kok-Tobe and Medeu are simplified.
+- The music and sound effects are synthesised in the browser (a plucked-string dombra tune), so there are no music files.
 - Dialogue is written for this game, based on historical facts; please double-check facts before presenting.
 - Built with [Three.js](https://threejs.org) r128 (MIT licence).
