@@ -37,6 +37,12 @@ const STAGES = [
    quiz: [["Where was the Panfilov Division formed in 1941?", ['Alma-Ata', 'Tashkent', 'Omsk'], 0],
           ["Which city did the division defend in the autumn of 1941?", ['Leningrad', 'Moscow', 'Kyiv'], 1],
           ["What is the Ascension Cathedral built from?", ['Stone', 'Brick', 'Wood'], 2]],
+   game: {type: 'courier', afterQuiz: true,
+          intro: ["Good! Now a real task. In battle, a commander's orders must reach every post in time.",
+                  "Three of my soldiers are waiting at their posts around the park. Run my orders to each of them before time runs out!"],
+          win: ["Orders delivered in time! Well done, soldier.",
+                "In 1941 I commanded a battalion near Moscow. The writer Alexander Bek later told our story in the novel 'Volokolamsk Highway'."],
+          lose: ["Too late, soldier! Catch your breath and run again."]},
    done: ["Excellent! You remember well.",
           "Now head south-west to Republic Square, where the tall Independence Monument stands. Abylai Khan has a task for you."]},
   {npc: 'abylai', title: 'Chapter III · The Khan\'s Sabre',
@@ -58,6 +64,12 @@ const STAGES = [
           "The city below was founded in 1854 as the fort of Verny. In 1858 I set off from here on a secret journey to Kashgar, dressed as a merchant.",
           "But I have lost my map and my compass! One is somewhere on the western avenue, the other on the eastern one. Please bring them back."],
    task: {label: 'Find the map and the compass', items: [['map', 'monument', -260, 0, 'the map'], ['compass', 'monument', 300, -40, 'the compass']]},
+   game: {type: 'stealth',
+          intro: ["My map and my compass! Thank you. Now let me tell you how I really reached Kashgar.",
+                  "I travelled with a trade caravan, disguised as a merchant named Alimbai. There were guards everywhere, and one mistake could cost my life.",
+                  "Now Oblivion's sentries are guarding my travel diary over there. Sneak past them, and stay out of their red sight!"],
+          win: ["You move like a true explorer! My diary is safe."],
+          lose: ["They saw you! Wait for the right moment and try again."]},
    done: ["Wonderful! Now I can travel again.",
           "Your last stop is high in the mountains: the Medeu ice rink. Bus number 12 goes there from the stop south of Republic Square."]},
   {npc: 'aruzhan', title: 'Chapter V · The Ice of Medeu',
@@ -533,11 +545,14 @@ function card(title) { const c = $('card'); c.textContent = title; c.classList.r
 function nextStage() { S.stage++; S.phase = 'meet'; S.got = []; objective(); save(); card(STAGES[S.stage].title); }
 // after the task: the mini-game, then the quiz, then the hero's farewell
 function rest(st) {
-  const n = NPC[st.npc], end = () => { speaker = st.npc; say(n.name, st.done, S.stage === STAGES.length - 1 ? finish : nextStage); };
-  const q = () => st.quiz ? quiz(n.name, st.quiz, 0, end) : end();
-  if (!st.game) return q();
-  const g = st.game, run = () => GAMES[g.type](ok => { mg = null; speaker = st.npc; say(n.name, ok ? g.win : g.lose, ok ? q : run); });
-  say(n.name, g.intro, run);
+  const n = NPC[st.npc], g = st.game;
+  const end = () => { speaker = st.npc; say(n.name, st.done, S.stage === STAGES.length - 1 ? finish : nextStage); };
+  const test = then => st.quiz ? quiz(n.name, st.quiz, 0, then) : then();
+  const game = then => {
+    const run = () => GAMES[g.type](ok => { mg = null; speaker = st.npc; say(n.name, ok ? g.win : g.lose, ok ? then : run); });
+    speaker = st.npc; say(n.name, g.intro, run);
+  };
+  if (!g) test(end); else if (g.afterQuiz) test(() => game(end)); else game(() => test(end));
 }
 function talk(id) {
   const st = STAGES[S.stage], n = NPC[id];
@@ -636,25 +651,65 @@ const GAMES = {
       }};
   },
   race(done) {
-    const N = 10, gates = [];
-    for (let i = 0; i < N; i++) {
-      const a = (i + 1) / N * 6.283, x = MED.x + Math.sin(a) * 16, z = MED.z - Math.cos(a) * 9;
-      const m = mesh(new T.TorusGeometry(2.2, 0.25, 8, 24), new T.MeshBasicMaterial({color: 0xffffff}), x, 2.2, z, scene, false);
-      m.rotation.y = Math.atan2(Math.cos(a) * 16, Math.sin(a) * 9); gates.push({x, z, m});
-    }
-    let i = 0, left = 30;
-    const end = ok => { gates.forEach(g => scene.remove(g.m)); objective(); done(ok); };
-    const lit = () => gates[i].m.material.color.set(0xfec50c);
-    lit(); toast('Skate through the golden gates!');
-    mg = {type: 'race', win: () => end(true), gate: () => gates[i],
+    const pts = Array.from({length: 10}, (_, i) => { const a = (i + 1) / 10 * 6.283; return [MED.x + Math.sin(a) * 16, MED.z - Math.cos(a) * 9, Math.atan2(Math.cos(a) * 16, Math.sin(a) * 9)]; });
+    course(done, 'race', 'Skate through the gates', 30, pts, ([x, z, r]) => {
+      const mat = new T.MeshBasicMaterial({color: 0xffffff}), o = mesh(new T.TorusGeometry(2.2, 0.25, 8, 24), mat, x, 2.2, z, scene, false);
+      o.rotation.y = r; return {o, mat};
+    });
+  },
+  courier(done) {
+    const [cx, cz] = POI.cathedral;
+    course(done, 'courier', 'Deliver the orders', 45, [[70, 30], [-60, 50], [0, -75]].map(([dx, dz]) => onRoad(cx + dx, cz + dz)), ([x, z]) => {
+      const o = new T.Group(), mat = new T.MeshBasicMaterial({color: 0xffffff});
+      o.add(person(NPC.momysh.look)); mesh(ringGeo, mat, 0, 0.15, 0, o, false);
+      o.position.set(x, height(x, z), z); scene.add(o); return {o, mat};
+    });
+  },
+  stealth(done) {
+    const start = [S.x, S.z], C = [TOP[0] - 30, TOP[1] + 40], cy = height(...C);
+    const chest = new T.Group(); box(1.6, 1, 1, 0x6b3a1a, 0, 0.5, 0, chest); box(1.7, 0.2, 1.1, 0xe6b422, 0, 1, 0, chest);
+    mesh(ringGeo, ringMat, 0, 0.15, 0, chest, false); chest.position.set(C[0], cy, C[1]); scene.add(chest);
+    const vx = C[0] - start[0], vz = C[1] - start[1], L = Math.hypot(vx, vz), px = -vz / L, pz = vx / L;
+    const coneMat = new T.MeshBasicMaterial({color: 0xff3b3b, transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide});
+    const guards = [0.3, 0.55, 0.8].map((f, k) => {
+      const g = new T.Group(); g.add(shade(person({coat: 0, pants: 0, boots: 0, hair: 0, hat: 'officer', extra: 'officer', belt: 0})));
+      mesh(new T.CircleGeometry(11, 20, -Math.PI / 2 - 0.6, 1.2).rotateX(-Math.PI / 2), coneMat, 0, 0.6, 0, g, false);
+      scene.add(g); return {g, cx: start[0] + vx * f, cz: start[1] + vz * f, ph: k * 2.1, x: 0, z: 0};
+    });
+    const end = ok => { scene.remove(chest); guards.forEach(g => scene.remove(g.g)); objective(); done(ok); };
+    $('objT').textContent = "Sneak to Shokan's diary. Stay out of the red light!";
+    mg = {type: 'stealth', win: () => end(true), gate: () => ({x: C[0], z: C[1]}),
       update(dt, t) {
-        left -= dt; $('objT').textContent = `Skate through the gates (${i}/${N}) · ${Math.ceil(left)} s`;
-        for (const g of gates) g.m.rotation.z = Math.sin(t * 2) * 0.1;
-        if (Math.hypot(gates[i].x - S.x, gates[i].z - S.z) < 2.6) { sfx('pick'); gates[i].m.visible = false; if (++i === N) return end(true); lit(); }
-        if (left <= 0) end(false);
+        for (const g of guards) {
+          const k = Math.sin(t * 0.45 + g.ph), dir = Math.cos(t * 0.45 + g.ph) >= 0 ? 1 : -1;
+          g.x = g.cx + px * k * 14; g.z = g.cz + pz * k * 14;
+          const yaw = Math.atan2(px * dir, pz * dir);
+          g.g.position.set(g.x, height(g.x, g.z), g.z); g.g.rotation.y = yaw; animate(g.g.children[0], 0.6, t);
+          const dx = S.x - g.x, dz = S.z - g.z, d = Math.hypot(dx, dz);
+          if (d < 11 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / (d || 1) > Math.cos(0.6)) {
+            [S.x, S.z] = start; sfx('hurt'); toast('A sentry spotted you! Try again, quietly.');
+            $('hurt').classList.remove('show'); void $('hurt').offsetWidth; $('hurt').classList.add('show');
+          }
+        }
+        if (Math.hypot(C[0] - S.x, C[1] - S.z) < 2.5) { sfx('pick'); end(true); }
       }};
   }
 };
+// checkpoints to reach in order before time runs out (the rink race, the courier run)
+function course(done, type, label, time, pts, make) {
+  const cps = pts.map(p => ({x: p[0], z: p[1], ...make(p)}));
+  let i = 0, left = time;
+  const end = ok => { cps.forEach(c => scene.remove(c.o)); objective(); done(ok); };
+  const lit = () => cps[i].mat.color.set(0xfec50c);
+  lit(); toast(label + '!');
+  mg = {type, win: () => end(true), gate: () => cps[i],
+    update(dt, t) {
+      left -= dt; $('objT').textContent = `${label} (${i}/${cps.length}) · ${Math.ceil(left)} s`;
+      if (type === 'race') for (const c of cps) c.o.rotation.z = Math.sin(t * 2) * 0.1;
+      if (Math.hypot(cps[i].x - S.x, cps[i].z - S.z) < 2.6) { sfx('pick'); cps[i].o.visible = false; if (++i === cps.length) return end(true); lit(); }
+      if (left <= 0) end(false);
+    }};
+}
 function mount(on) {
   myHorse.visible = sabre.visible = on; seat(player, on);
   if (!on) player.userData.arms[1].rotation.x = 0;

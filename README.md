@@ -13,9 +13,9 @@ A story-driven 3D browser game on the real streets of Almaty. A grey mist called
 | Chapter | Place | Character | What you do |
 |---|---|---|---|
 | I. The Poet's Words | Arbat (Zhibek Zholy) | Abai Kunanbaiuly | Find his lost pages, then win an aitys (poetry duel) against the Shadow Akyn |
-| II. The Soldier's Oath | Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions |
+| II. The Soldier's Oath | Panfilov Park, Ascension Cathedral | Bauyrzhan Momyshuly | Answer three history questions, then run his orders to three posts against the clock |
 | III. The Khan's Sabre | Republic Square, Independence Monument | Abylai Khan | Collect the Golden Man, then fight shadow riders on horseback |
-| IV. The Explorer's Road | Kok-Tobe hill (cable car) | Shokan Valikhanov | Bring back his map and compass |
+| IV. The Explorer's Road | Kok-Tobe hill (cable car) | Shokan Valikhanov | Bring back his map and compass, then sneak past the sentries to his diary |
 | V. The Ice of Medeu | Medeu ice rink (bus 12) | Aruzhan, a skater (fictional) | Skate through the gates, then the final memory test |
 
 ## How to run
