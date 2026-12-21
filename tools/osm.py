@@ -88,7 +88,7 @@ for e in find(lambda t: 'building' in t):
         continue
     try:
         h = float(str(t.get('height', '')).split()[0])
-    except ValueError:
+    except (ValueError, IndexError):
         h = 0
     if not h:
         try:
