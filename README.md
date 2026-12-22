@@ -32,7 +32,7 @@ Open `index.html` in a browser. No install and no server are needed, and it work
 - Mouse: look around (click the game to grab the mouse, Esc to free it; dragging also works), ← / →: turn
 - E: talk, Space or Enter: continue a dialogue, 1–3: answer a quiz question
 - E at a station or bus stop: ride the cable car or bus 12 (Space skips the ride)
-- Space: swing the sabre in fights; A / D strike left and right when shadows attack the cable car
+- Left click (or Space): swing the sabre in fights; left / right click (or A / D) strike left and right when shadows attack the cable car
 - M: sound on or off (voices, dombra music and effects)
 - The golden arrow and light beam point to your next goal
 

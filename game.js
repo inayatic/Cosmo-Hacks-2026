@@ -29,7 +29,7 @@ const STAGES = [
           lose: ["The crowd is not convinced yet. Take a breath and try again!"]},
          {type: 'duel', foe: 'ink',
           intro: ["Careful! He has left his Ink Shadow behind, a beast made of forgotten words.",
-                  "Words are my weapon, but take this sabre of light. Press Space to strike, and keep moving!"],
+                  "Words are my weapon, but take this sabre of light. Click the left mouse button to strike, and keep moving!"],
           win: ["The Ink Shadow is gone. Even a poet must sometimes stand and fight."],
           lose: ["The ink swallowed you for a moment. Stand up and try again!"]}],
    done: ["Words are stronger than forgetting, my friend. Learning is a road that never ends.",
@@ -912,7 +912,7 @@ const GAMES = {
       }};
   }
 };
-// sabre fights: foes chase the player, Space swings at the nearest one in reach (the bigger the foe, the longer the reach)
+// sabre fights: foes chase the player, a left click (or Space) swings at the nearest one in reach (the bigger the foe, the longer the reach)
 const ouch = () => { sfx('hurt'); $('hurt').classList.remove('show'); void $('hurt').offsetWidth; $('hurt').classList.add('show'); };
 const riders = n => Array.from({length: n}, (_, i) => {
   const a = i / n * 6.283, r = 45 + Math.random() * 20;
@@ -932,7 +932,7 @@ function fight(done, {mounted = false, label, foes}) {
   foes.forEach(f => { f.hp0 = f.hp; f.kb = 0; f.dead = 0; f.s = f.g.scale.x; f.size = f.size || 0; f.g.visible = false; });
   const hud = () => $('objT').textContent = (total === 1 ? `${label} ${'█'.repeat(Math.max(0, foes[0].hp))}${'░'.repeat(foes[0].hp0 - Math.max(0, foes[0].hp))}` : `${label} (${down}/${total})`) + ` ${'❤'.repeat(hp)}${'♡'.repeat(5 - hp)}`;
   const end = ok => { over = true; foes.forEach(f => scene.remove(f.g)); mount(false); sabre.visible = false; objective(); done(ok); };
-  mount(mounted); sabre.visible = true; hud(); toast(total === 1 ? label + ' attacks! Space to strike' : 'Press Space to swing the sabre!');
+  mount(mounted); sabre.visible = true; hud(); toast(total === 1 ? label + ' attacks! Left click to strike' : 'Left click to swing the sabre!');
   const reach = f => (mounted ? 6 : 3.6) + f.size;
   mg = {type: 'battle', swing: 0, win: () => end(true),
     attack() {
@@ -980,7 +980,7 @@ function cableFight() {
   let hp = 3, left = 10, next = 0.5;
   const hud = () => $('objT').textContent = `Defend the cable car: ${left} shadows left ${'❤'.repeat(hp)}${'♡'.repeat(3 - hp)}`;
   const clear = () => sh.splice(0).forEach(o => scene.remove(o.g));
-  toast('Shadows on the cable! A / D to strike left and right'); hud();
+  toast('Shadows on the cable! Left / right click (or A / D) to strike left and right'); hud();
   const F = {dir,
     end(ok) { clear(); riding.fight = null; S.cableWon = ok; save(); objective(); toast('The shadows fell off the cable!'); sfx('cheer'); },
     key(code) {
@@ -1131,7 +1131,10 @@ addEventListener('blur', () => keys.clear());
 $('nx').onclick = advance;
 canvas.tabIndex = 0;
 const look = (dx, dy, k) => { S.yaw -= dx * k; pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * k)); };
+canvas.oncontextmenu = e => e.preventDefault(); // the right button strikes on the cable car
 canvas.onpointerdown = e => {
+  if (playing && !dlg && riding && riding.fight) riding.fight.key(e.button === 2 ? 'KeyD' : 'KeyA');
+  else if (playing && !dlg && e.button === 0 && mg && mg.attack) mg.attack(); // left click: swing the sabre
   if (playing && !dlg && document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {});
   drag = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} // fails once the pointer is locked canvas.style.cursor = 'grabbing';
 };
