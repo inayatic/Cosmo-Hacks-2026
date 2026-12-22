@@ -817,7 +817,8 @@ const GAMES = {
     fight(done, {mounted: true, label: 'Drive away the shadow riders', foes: [...foes, champ]});
   },
   duel(done, g) { // a chapter guardian: one big shadow on foot, on open ground; the camera turns to face it
-    const a = [Math.PI, Math.PI / 2, -Math.PI / 2, 0].map(d => S.yaw + d).find(a => !blocked(S.x + Math.sin(a) * 16, S.z + Math.cos(a) * 16)) ?? S.yaw;
+    const clear = a => [4, 8, 12, 16].every(d => !blocked(S.x + Math.sin(a) * d, S.z + Math.cos(a) * d)); // nothing between you and it
+    const a = [Math.PI, Math.PI / 2, -Math.PI / 2, 0, 3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI / 4, -Math.PI / 4].map(d => S.yaw + d).find(clear) ?? S.yaw;
     S.yaw = a; fight(done, {label: TAUNT[g.foe], foes: [giant(g.foe, S.x + Math.sin(a) * 16, S.z + Math.cos(a) * 16)]});
   },
   mudflow(done) {
@@ -1270,5 +1271,5 @@ function boot(d) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 window.__quest = {get S() { return S; }, warp: (x, z) => { S.x = x; S.z = z; }, talk: id => talk(id), npc: id => [NPC[id].x, NPC[id].z], items: () => items.map(i => [i.x, i.z]), travel: TRAVEL, zone: () => zoneOf(S.x, S.z), solid,
-  mg: () => mg && mg.type, traffic: () => [cars.filter(a => a.on).length, walkers.filter(a => a.on).length, LANES[0].length, LANES[1].length, cars[0]], win: () => riding && riding.fight ? riding.fight.end(true) : mg && mg.win(), riding: () => !!riding, calm: () => { calm = true; }, thief: () => { calm = false; thiefT = 0; }}; // used by the self-check script
+  mg: () => mg && mg.type, traffic: () => [cars.filter(a => a.on).length, walkers.filter(a => a.on).length, LANES[0].length, LANES[1].length, cars[0]], win: () => riding && riding.fight ? riding.fight.end(true) : mg && mg.win(), riding: () => !!riding, calm: () => { calm = true; }, thief: () => { calm = false; thiefT = 0; }, face: () => { const g = guide(); S.yaw = Math.atan2(g.x - S.x, g.z - S.z); }}; // used by the self-check script
 }
