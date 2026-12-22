@@ -27,11 +27,12 @@ Open `index.html` in a browser. No install and no server are needed, and it work
 
 ## Controls
 
-- WASD or arrow keys: walk, Shift: run
-- Drag the mouse: turn the camera
+- The game is played in first person
+- W / S or ↑ / ↓: walk, A / D: step sideways, Shift: run
+- Mouse: look around (click the game to grab the mouse, Esc to free it; dragging also works), ← / →: turn
 - E: talk, Space or Enter: continue a dialogue, 1–3: answer a quiz question
 - E at a station or bus stop: ride the cable car or bus 12 (Space skips the ride)
-- Space on horseback: swing the sabre
+- Space: swing the sabre in fights; A / D strike left and right when shadows attack the cable car
 - M: sound on or off (voices, dombra music and effects)
 - The golden arrow and light beam point to your next goal
 

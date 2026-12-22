@@ -529,6 +529,13 @@ for (const [id, n] of Object.entries(NPC)) {
 }
 const player = person({coat: 0x00afca, pants: 0x34507a, boots: 0xf2f2f2, hair: 0x2b1d14, hat: 'ballcap', extra: 'backpack'});
 const sabre = box(0.05, 0.08, 1.6, 0xd6dde4, 0, -0.73, 0.8, player.userData.elbows[1]); sabre.visible = false;
+// first person: the camera is the hero's eyes; the sabre in your hand hangs off the camera
+scene.add(camera);
+const hand = new T.Group(); hand.position.set(0.45, -0.42, -0.8); camera.add(hand);
+mesh(new T.BoxGeometry(0.025, 0.05, 1.1), std({color: 0xe8eef4, metalness: 0.8, roughness: 0.25}), 0, 0, -0.62, hand, false);
+mesh(new T.BoxGeometry(0.22, 0.04, 0.05), 0xe6b422, 0, 0, -0.06, hand, false);
+mesh(new T.CylinderGeometry(0.035, 0.035, 0.2, 8).rotateX(Math.PI / 2), 0x5a3b22, 0, 0, 0.06, hand, false);
+let pitch = 0;
 
 // horses: a galloping glTF horse (morph animation) for the player and the shadow riders
 const dataBuf = u => Uint8Array.from(atob(u.split(',')[1]), ch => ch.charCodeAt(0)).buffer;
@@ -716,7 +723,8 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1
 let dlg = null, speaker = null, muted = false;
 const voice = new Audio();
 function speak(text) { voice.pause(); if (muted || !speaker) return; voice.src = `audio/${speaker}-${hash(text)}.mp3`; voice.play().catch(() => {}); }
-function showLine() { $('dlg').hidden = false; $('ch').innerHTML = ''; $('nx').hidden = false; $('txt').textContent = dlg.lines[dlg.i]; speak(dlg.lines[dlg.i]); $('nx').focus(); }
+const unlock = () => document.pointerLockElement && document.exitPointerLock();
+function showLine() { unlock(); $('dlg').hidden = false; $('ch').innerHTML = ''; $('nx').hidden = false; $('txt').textContent = dlg.lines[dlg.i]; speak(dlg.lines[dlg.i]); $('nx').focus(); }
 function say(name, lines, then) { dlg = {lines, i: 0, then}; $('who').textContent = name; showLine(); }
 function closeDlg() { voice.pause(); dlg = null; $('dlg').hidden = true; $('tbar').hidden = true; canvas.focus(); }
 function advance() {
@@ -725,6 +733,7 @@ function advance() {
   const then = dlg.then; closeDlg(); then && then();
 }
 function ask(name, q, opts, a, then) {
+  unlock();
   dlg = {q: true}; $('who').textContent = name; $('txt').textContent = q; speak(q); $('nx').hidden = true; $('dlg').hidden = false;
   $('ch').innerHTML = opts.map((o, k) => `<button data-k="${k}">${k + 1}. ${o}</button>`).join('');
   $('ch').querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -770,7 +779,7 @@ function talk(id) {
 function finish() {
   const min = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
   $('endT').textContent = `In ${min} min you crossed Almaty, from the Arbat to Medeu. You met Abai Kunanbaiuly, Bauyrzhan Momyshuly, Abylai Khan, Shokan Valikhanov and Aruzhan, won an aitys, rode with the khan, outran a mudflow${S.mem ? `, caught ${S.mem} memory thie${S.mem > 1 ? 'ves' : 'f'}` : ''} and defeated the Shadow Akyn. The city remembers, thanks to you!`;
-  $('end').hidden = false; playing = false; mist(true); sfx('cheer');
+  unlock(); $('end').hidden = false; playing = false; mist(true); sfx('cheer');
   try { localStorage.removeItem(KEY); } catch (e) {}
 }
 
@@ -794,7 +803,7 @@ const GAMES = {
         setTimeout(round, 2600);
       };
       speaker = 'shadow'; mg = {type: 'aitys', left: 20, pick, win: () => pick(opts.indexOf(good))};
-      dlg = {q: true}; $('who').textContent = SHADOW_NAME; $('txt').textContent = verse; speak(verse);
+      unlock(); dlg = {q: true}; $('who').textContent = SHADOW_NAME; $('txt').textContent = verse; speak(verse);
       $('nx').hidden = true; $('dlg').hidden = false; $('tbar').hidden = false;
       $('ch').innerHTML = opts.map((o, k) => `<button data-k="${k}">${k + 1}. ${o.replace('\n', ' / ')}</button>`).join('');
       $('ch').querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.k));
@@ -932,8 +941,9 @@ function fight(done, {mounted = false, label, foes}) {
       // turn to the nearest foe in reach, so the swing lands where the player means it
       let best = null, bd = 0;
       for (const f of foes) { const d = Math.hypot(f.x - S.x, f.z - S.z) - reach(f); if (!f.dead && f.wait <= 0 && d < bd) { best = f; bd = d; } }
-      if (best) player.rotation.y = Math.atan2(best.x - S.x, best.z - S.z);
-      const fx = Math.sin(player.rotation.y), fz = Math.cos(player.rotation.y);
+      // aim assist: a foe in reach and roughly in view gets turned to, so the swing lands where the player means it
+      if (best) { const a = Math.atan2(best.x - S.x, best.z - S.z), d = Math.atan2(Math.sin(a - S.yaw), Math.cos(a - S.yaw)); if (Math.abs(d) < 1) S.yaw = a; }
+      const fx = Math.sin(S.yaw), fz = Math.cos(S.yaw);
       for (const f of foes) {
         const dx = f.x - S.x, dz = f.z - S.z, d = Math.hypot(dx, dz) || 1;
         if (f.dead || f.wait > 0 || d > reach(f) || (dx * fx + dz * fz) / d < 0.2) continue;
@@ -1120,17 +1130,25 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 $('nx').onclick = advance;
 canvas.tabIndex = 0;
-canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; };
-canvas.onpointermove = e => { if (drag !== null) { S.yaw -= (e.clientX - drag) * 0.006; drag = e.clientX; } };
+const look = (dx, dy, k) => { S.yaw -= dx * k; pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * k)); };
+canvas.onpointerdown = e => {
+  if (playing && !dlg && document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {});
+  drag = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} // fails once the pointer is locked canvas.style.cursor = 'grabbing';
+};
+canvas.onpointermove = e => {
+  if (document.pointerLockElement === canvas) look(e.movementX, e.movementY, 0.0025);
+  else if (drag) { look(e.clientX - drag[0], e.clientY - drag[1], 0.006); drag = [e.clientX, e.clientY]; }
+};
 canvas.onpointerup = () => { drag = null; canvas.style.cursor = 'grab'; };
 
 // ---------- Loop ----------
 const k = (...c) => c.some(x => keys.has(x)) ? 1 : 0;
-let last = performance.now(), saveT = 0, camD = 20, moving = 0;
+let last = performance.now(), saveT = 0, moving = 0, bob = 0;
 function update(dt, t) {
+  if (playing && !dlg && !riding) S.yaw -= (k('ArrowRight') - k('ArrowLeft')) * 2.2 * dt; // arrows turn, for a touchpad
   const fx = Math.sin(S.yaw), fz = Math.cos(S.yaw);
   if (playing && !dlg && !riding) {
-    const f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), r = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft');
+    const f = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'), r = k('KeyD') - k('KeyA');
     let mx = fx * f - fz * r, mz = fz * f + fx * r;
     const len = Math.hypot(mx, mz);
     if (len) {
@@ -1139,10 +1157,10 @@ function update(dt, t) {
       const x = S.x + mx * sp, z = S.z + mz * sp, med = zoneOf(S.x, S.z) === 'medeu';
       const ok = (x, z) => !blocked(x, z) && (med ? Math.hypot(x - MED.x, z - MED.z) < 220 : x > G0 + 40 && x < G1 - 40 && z > H0 + 40 && z < H1 - 40);
       if (ok(x, z)) { S.x = x; S.z = z; } else if (ok(x, S.z)) S.x = x; else if (ok(S.x, z)) S.z = z; // slide along walls
-      player.rotation.y = Math.atan2(mx, mz);
     }
     moving = len ? 1 : 0;
   }
+  if (!riding) player.rotation.y = S.yaw;
   traffic(dt, t); thief(dt);
   if (myHorse.visible) gallop(myHorse, moving, t); else animate(player, playing && !dlg ? moving : 0, t);
   if (mg && mg.update) mg.update(dt, t); // after the walk cycle, so a sabre swing can pose the arm
@@ -1150,10 +1168,6 @@ function update(dt, t) {
   const py = height(S.x, S.z);
   player.position.set(S.x, py + (myHorse.visible ? RIDE_Y : 0), S.z);
   myHorse.position.set(S.x, py, S.z); myHorse.rotation.y = player.rotation.y;
-  // pull the camera in when a building stands between it and the player
-  let want = 13;
-  for (let d = 1; d <= 13; d++) if (solid(S.x - fx * d, S.z - fz * d)) { want = Math.max(d - 1, 2.5); break; }
-  camD += (want - camD) * Math.min(1, dt * (want < camD ? 12 : 3));
   const sp = dlg && (NPC[speaker] || (speaker === 'shadow' && SH.g.visible && SH));
   if (riding) { // ride shot: circle the cable car, or follow the bus
     const tp = riding.tp;
@@ -1176,9 +1190,18 @@ function update(dt, t) {
     camera.position.set(mx - vz / l * 6 - vx / l * 1.3, my + 2.3, mz + vx / l * 6 - vz / l * 1.3);
     camera.lookAt(mx, my + 1.6, mz);
   } else {
-    camera.position.set(S.x - fx * camD, py + 1.5 + Math.max(camD * 0.55, 6), S.z - fz * camD);
-    camera.lookAt(S.x + fx * 4, py + 1.4, S.z + fz * 4);
+    // first person: eyes at head height (higher in the saddle), a small bob while walking
+    bob += dt * moving * (myHorse.visible ? 11 : keys.has('ShiftLeft') || keys.has('ShiftRight') ? 14 : 9);
+    const ey = py + (myHorse.visible ? 2.85 : 2.0) + Math.sin(bob) * (myHorse.visible ? 0.12 : 0.05), cp = Math.cos(pitch);
+    camera.position.set(S.x + fx * 0.15, ey, S.z + fz * 0.15);
+    camera.lookAt(S.x + fx * (0.15 + 10 * cp), ey + 10 * Math.sin(pitch), S.z + fz * (0.15 + 10 * cp));
   }
+  const fp = !riding && !sp;
+  player.visible = !fp && !(riding && riding.tp.bus);
+  const fov = fp ? 72 : 55; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  hand.visible = fp && sabre.visible;
+  const sw = mg && mg.swing > 0 ? 1 - mg.swing / 0.45 : -1; // a slash from up-right to down-left
+  hand.rotation.set(sw < 0 ? 0.35 : 1.1 - sw * 2, sw < 0 ? 0 : 0.7 - sw * 1.4, 0);
   sun.position.set(S.x + SUN.x * 150, py + SUN.y * 150, S.z + SUN.z * 150); sun.target.position.set(S.x, py, S.z);
 
   near = null;
